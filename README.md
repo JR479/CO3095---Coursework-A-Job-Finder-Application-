@@ -1,6 +1,6 @@
 # CO3095 Job Finder Application
 
-A text-based job finder application written in Python (backend only, no GUI, no database).
+A text-based job finder application written in Python 
 
 ## Team
 - rs865
@@ -8,7 +8,6 @@ A text-based job finder application written in Python (backend only, no GUI, no 
 - yxay1
 - ag709
 
-TODO: add each member's name and which section they own.
 
 ## Project structure
 - `jobfinder/accounts.py`: Section 1 (US01 to US09)
@@ -18,11 +17,12 @@ TODO: add each member's name and which section they own.
 - `<student id>/test/blackbox/<technique>/`: black-box test cases, one folder per team member
 - `<student id>/test/whitebox/<technique>/`: white-box test cases (including symbolic execution and concolic testing)
 
-## How to uncompress and open the project on the Charles Wilson lab computer
-TODO: step-by-step instructions (uncompress the zip, open the folder in PyCharm, set the interpreter).
+## How to uncompress the zip and import project: 
 
-## How to compile and run the application
-TODO: exact command or PyCharm steps.
+Copy the .zip file.
 
-## How to run all the test cases and show the coverage
-TODO: exact commands or PyCharm steps for each black-box and white-box technique.
+Right-click the zip and choose Extract All. Extract it to a folder you can write to.
+Start PyCharm.
+
+
+Choose File > Open, select the extracted project folder, and click OK.
