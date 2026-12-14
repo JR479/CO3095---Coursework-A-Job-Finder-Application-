@@ -1,0 +1,25 @@
+SAM CARTER
+Leicester, LE1 7RH | 07700 900123 | sam@example.com
+
+PROFILE
+Computer science graduate with experience of SQL reporting and IT support,
+now studying part time for an MSc in Data Science.
+
+EXPERIENCE
+Data Intern, DataWorks Ltd (July 2026 to present)
+- Write SQL queries for weekly sales reports
+- Check and clean spreadsheet data before it is loaded
+
+Shift Supervisor, Cornerhouse Cafe (March 2024 to August 2024)
+- Ran evening shifts for a team of five
+
+IT Assistant, Leicester City Library (June 2023 to May 2024)
+- Helped visitors with the public computers and printers
+- Kept the equipment booking spreadsheet up to date
+
+EDUCATION
+MSc Data Science (started September 2026)
+BSc Computer Science, 2:1 (2021 to 2024)
+
+SKILLS
+SQL, Python, Excel

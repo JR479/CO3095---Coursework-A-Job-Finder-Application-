@@ -1,46 +1,85 @@
 """Section 3: Shortlisting and Applying"""
 
 
-def bookmark_vacancy(user, vacancy, bookmarks):
-    """US19: As a job seeker, I want to bookmark a vacancy so that I can consider it later."""
+def update_shortlist(shortlist: list, action: str, vacancy_id: str,
+                     priority: int, notes: str, vacancies: list,
+                     applied_ids: list) -> str:
+    """US19: As a job seeker, I want to add, prioritise, annotate,
+    archive and restore shortlisted vacancies so that I can manage the
+    roles I am considering.
+    """
     raise NotImplementedError
 
 
-def view_bookmarks(user, bookmarks, vacancies):
-    """US20: As a job seeker, I want to view my bookmarked vacancies in one place so that I can decide which role to apply for first."""
+def compare_shortlisted_vacancies(selected_ids: list, shortlist: list,
+                                  vacancies: list,
+                                  include_archived: bool) -> tuple:
+    """US20: As a job seeker, I want to compare selected shortlisted
+    vacancies by pay, work arrangement and requirements so that I can
+    choose where to apply.
+    """
     raise NotImplementedError
 
 
-def start_application(user, vacancy, applications):
-    """US21: As a job seeker, I want to start an application using my saved profile and CV so that I can apply without entering the same details again."""
+def start_application(user: dict, vacancy: dict, profile: dict,
+                      applications: list, today: str) -> str:
+    """US21: As a job seeker, I want to start a draft using my saved
+    profile and CV so that I can apply without re-entering my details.
+    """
     raise NotImplementedError
 
 
-def add_cover_letter(application, cover_letter):
-    """US22: As a job seeker, I want to add a cover letter to an individual application so that I can explain why I am interested in that role."""
+def render_cover_letter(application: dict, template_name: str,
+                        templates: dict, values: dict,
+                        confirm_replace: bool) -> str:
+    """US22: As a job seeker, I want to personalise a cover letter from
+    a template so that I can reuse its structure while tailoring it to
+    a vacancy.
+    """
     raise NotImplementedError
 
 
-def save_draft(application):
-    """US23: As a job seeker, I want to save an unfinished application as a draft so that I can return to it later."""
+def refresh_application_draft(draft: dict, started_revision: int,
+                              profile: dict, vacancy: dict, choices: dict,
+                              today: str) -> str:
+    """US23: As a job seeker, I want to control how an existing draft
+    incorporates newer profile, CV and vacancy details so that I can
+    preserve my edits.
+    """
     raise NotImplementedError
 
 
-def preview_application(application, user):
-    """US24: As a job seeker, I want to preview my completed application so that I can check what the employer will receive."""
+def prepare_application_preview(draft: dict, profile: dict, vacancy: dict,
+                                cv_details: dict, today: str) -> tuple:
+    """US24: As a job seeker, I want to preview what the employer will
+    receive and distinguish blocking issues from warnings so that I can
+    fix my application.
+    """
     raise NotImplementedError
 
 
-def submit_application(application, today):
-    """US25: As a job seeker, I want to submit my application and receive confirmation so that I know it has reached the employer."""
+def submit_application(draft: dict, email: str, request: dict,
+                       vacancy: dict, blocking_issues: list,
+                       today: str) -> str:
+    """US25: As a job seeker, I want to submit a valid draft once and
+    receive a receipt so that I can confirm my application was
+    recorded.
+    """
     raise NotImplementedError
 
 
-def view_application_status(user, applications):
-    """US26: As a job seeker, I want to see the current status of each submitted application so that I can keep track of my progress."""
+def manage_application_follow_up(application: dict, follow_up_date: str,
+                                 confirm_replace: bool, today: str) -> str:
+    """US26: As a job seeker, I want to track application history and
+    manage a follow-up date so that I know when to contact an employer.
+    """
     raise NotImplementedError
 
 
-def withdraw_application(application, user):
-    """US27: As a job seeker, I want to withdraw an application so that I can let the employer know I no longer wish to be considered."""
+def withdraw_application(application: dict, email: str, reason: str,
+                         confirmed: bool, today: str) -> str:
+    """US27: As a job seeker, I want to withdraw an active application
+    and cancel its reminder so that the employer knows I am no longer
+    available.
+    """
     raise NotImplementedError

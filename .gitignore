@@ -1,5 +1,17 @@
+# PyCharm settings
 .idea/
+
+# virtual environment
 .venv/
 venv/
+
+# Python
 __pycache__/
 *.pyc
+
+# coverage
+.coverage
+htmlcov/
+
+# Pynguin
+pynguin-results/

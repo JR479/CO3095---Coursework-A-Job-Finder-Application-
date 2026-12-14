@@ -1,46 +1,93 @@
 """Section 4: Employers and Vacancy Management"""
 
 
-def register_employer(email, password, confirm_password, company_name, existing_emails):
-    """US28: As a recruiter, I want to register for an employer account so that I can manage recruitment for my organisation."""
+def register_recruiter(name: str, email: str, password: str,
+                       organisation_name: str, invitation_code: str,
+                       accounts: list, organisations: list,
+                       today: str) -> str:
+    """US28: As a recruiter, I want to register a new organisation or
+    join an existing one by invitation so that I can manage its
+    vacancies.
+    """
     raise NotImplementedError
 
 
-def create_company_profile(employer, company_name, description, website, company_size):
-    """US29: As a recruiter, I want to create a company profile so that job seekers can learn about my organisation when viewing a vacancy."""
+def save_company_profile(organisation: dict, changes: dict,
+                         started_revision: int, recruiter: dict,
+                         organisations: list, publish: bool) -> str:
+    """US29: As a recruiter, I want to save company information
+    privately and publish it when complete so that seekers see accurate
+    employer details.
+    """
     raise NotImplementedError
 
 
-def draft_vacancy(employer, title, responsibilities, requirements, employment_details):
-    """US30: As a recruiter, I want to draft a vacancy with its responsibilities, requirements and employment details so that I can prepare the advert before it goes live."""
+def save_vacancy_draft(recruiter: dict, draft: dict,
+                       vacancies: list) -> str:
+    """US30: As a recruiter, I want to save an incomplete vacancy draft
+    while catching contradictory details early so that I can finish it
+    later.
+    """
     raise NotImplementedError
 
 
-def publish_vacancy(vacancy, employer, today):
-    """US31: As a recruiter, I want to publish a drafted vacancy so that job seekers can find it and apply."""
+def publish_vacancy(vacancy: dict, recruiter: dict, organisation: dict,
+                    today: str) -> str:
+    """US31: As a recruiter, I want to validate a draft for immediate
+    or scheduled publication so that job seekers see an advert they can
+    use.
+    """
     raise NotImplementedError
 
 
-def edit_vacancy(vacancy, employer, changes):
-    """US32: As a recruiter, I want to edit a published vacancy so that I can correct mistakes or update the role details."""
+def edit_published_vacancy(vacancy: dict, recruiter: dict, changes: dict,
+                           started_revision: int, application_count: int,
+                           today: str) -> str:
+    """US32: As a recruiter, I want to amend a published vacancy and
+    highlight material changes so that applicants can review what
+    changed.
+    """
     raise NotImplementedError
 
 
-def close_vacancy(vacancy, employer, reason):
-    """US33: As a recruiter, I want to close a vacancy so that I stop receiving applications once the role is filled."""
+def change_vacancy_availability(vacancy: dict, recruiter: dict, action: str,
+                                effective_date: str, new_deadline: str,
+                                queued_applications: int,
+                                today: str) -> str:
+    """US33: As a recruiter, I want to close or reopen a vacancy
+    without losing existing applications so that I can manage when new
+    applications are accepted.
+    """
     raise NotImplementedError
 
 
-def view_applicants(vacancy, employer, applications):
-    """US34: As a recruiter, I want to view the applicants for a specific vacancy so that I can see who has applied for that role."""
+def build_applicant_queue(recruiter: dict, vacancy: dict,
+                          applications: list, status_filter: str,
+                          date_from: str, date_to: str,
+                          complete_only: bool) -> tuple:
+    """US34: As a recruiter, I want to build a review queue using
+    application status, dates and document completeness so that I can
+    prioritise submissions.
+    """
     raise NotImplementedError
 
 
-def read_application(application, employer):
-    """US35: As a recruiter, I want to open an application and read the candidate's submitted profile, CV and cover letter, if provided, so that I can assess their suitability."""
+def save_candidate_assessment(application: dict, recruiter: dict,
+                              vacancy: dict, ratings: list, final: bool,
+                              started_revision: int) -> str:
+    """US35: As a recruiter, I want to save a structured assessment
+    against the vacancy criteria so that my decision can be explained
+    later.
+    """
     raise NotImplementedError
 
 
-def update_application_status(application, employer, new_status):
-    """US36: As a recruiter, I want to update an application's status so that the candidate can see whether they are under review, shortlisted or unsuccessful."""
+def update_application_status(application: dict, recruiter: dict,
+                              new_status: str, reason: str,
+                              interview_date: str, started_revision: int,
+                              today: str) -> str:
+    """US36: As a recruiter, I want to update a candidate's status
+    using valid transitions so that the candidate receives an accurate
+    history of their application.
+    """
     raise NotImplementedError

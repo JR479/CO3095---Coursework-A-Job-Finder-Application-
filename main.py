@@ -1,20 +1,390 @@
+"""Job Finder: the text menu for the whole application.
+
+Run this file to start the program. Each section of the menu collects
+what the user types, calls the user story functions in the jobfinder
+package and prints what they return. All data is read from the data
+file at the start and written back after every action.
+"""
+import random
+from datetime import datetime
+
+from jobfinder import (ARRANGEMENTS, CONTRACT_TYPES, QUALIFICATION_TYPES,
+                       add_days, find_account, find_by_id, load_data,
+                       next_id, save_data, to_date)
+from jobfinder import accounts, applications, search, vacancies
+
+data = {}                  # everything from the data file
+session = {"email": "", "role": "", "pending": {}}
+pending_code = {}          # code waiting for a change of email (US05)
+results = []               # vacancies found by the last search or filter
+
+NO_VACANCY = "There is no vacancy with that id."
+NO_APPLICATION = "You do not have an application with that id."
+DEFAULT_PREFERENCES = {"remote_only": False, "region": "", "locations": [],
+                       "onsite_days": 5,
+                       "weekdays": ["Monday", "Tuesday", "Wednesday",
+                                    "Thursday", "Friday"],
+                       "contract_types": ["permanent", "fixed-term"],
+                       "available_from": "", "available_until": "",
+                       "min_contract_months": 0, "max_weekly_hours": 40,
+                       "target_salary": 0}
+EDITABLE_FIELDS = ["title", "description", "location", "arrangement",
+                   "contract_type", "deadline", "pay_min", "pay_max",
+                   "pay_unit"]
+
+
+# ---------------------------------------------------------------------
+# Small helpers used by every section
+# ---------------------------------------------------------------------
+
+def records(name):
+    """Return one list from the data, making it if it is not there."""
+    if name not in data:
+        data[name] = []
+    return data[name]
+
+
+def now():
+    """The date and time the app is using, as YYYY-MM-DD HH:MM.
+
+    The data file can fix this (main menu option 5) so that the sample
+    vacancies look the same whenever the program is run.
+    """
+    if data.get("app_time", "") != "":
+        return data["app_time"]
+    return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def today():
+    """The date the app is using, as YYYY-MM-DD."""
+    return now()[:10]
+
+
+def save():
+    """Write everything to the data file."""
+    if not save_data(data):
+        print("Warning: the data file could not be written.")
+
+
+def ask(prompt):
+    """Ask a question and return the answer without spaces at the ends."""
+    return input(prompt).strip()
+
+
+def ask_default(prompt, current):
+    """Ask for text. Enter keeps the current value and - clears it."""
+    answer = ask(prompt + " [" + str(current) + "]: ")
+    if answer == "":
+        return current
+    if answer == "-":
+        return ""
+    return answer
+
+
+def ask_number(prompt, current):
+    """Ask for a number. Enter (or something else) keeps the current one."""
+    answer = ask(prompt + " [" + str(current) + "]: ")
+    if answer == "":
+        return current
+    try:
+        if "." in answer:
+            return float(answer)
+        return int(answer)
+    except ValueError:
+        print("That is not a number, so " + str(current) + " was kept.")
+        return current
+
+
+def ask_date(prompt, current):
+    """Ask for a date. Enter keeps the current one and - clears it.
+    Anything that is not a date like 2027-01-31 is not accepted."""
+    answer = ask_default(prompt, current)
+    if answer != "" and to_date(answer) is None:
+        print("That is not a date like 2027-01-31, so it was not changed.")
+        return current
+    return answer
+
+
+def ask_pay(prompt, current):
+    """Ask for a pay figure. One below 0 is not accepted."""
+    amount = ask_number(prompt, current)
+    if amount < 0:
+        print("Pay cannot be less than 0, so " + str(current)
+              + " was kept.")
+        return current
+    return amount
+
+
+def ask_yes(prompt):
+    """Ask a yes or no question. Only y counts as yes."""
+    return ask(prompt + " (y/n): ").lower() == "y"
+
+
+def ask_choice(prompt, options):
+    """Keep asking until one of the options is typed."""
+    answer = ask(prompt + " (" + ", ".join(options) + "): ").lower()
+    while answer not in options:
+        answer = ask("Please type one of " + ", ".join(options) + ": ")
+        answer = answer.lower()
+    return answer
+
+
+def ask_list(prompt, current):
+    """Ask for values separated by commas. Enter keeps the current list
+    and - gives an empty list."""
+    answer = ask(prompt + " [" + ", ".join(current) + "]: ")
+    if answer == "":
+        return current
+    if answer == "-":
+        return []
+    items = []
+    for item in answer.split(","):
+        if item.strip() != "":
+            items.append(item.strip())
+    return items
+
+
+def print_list(title, items):
+    """Print a heading and then each item on its own line."""
+    print(title + ":")
+    if len(items) == 0:
+        print("  (none)")
+    for item in items:
+        print("  " + str(item))
+
+
+def signed_in_as(role):
+    """True if a user with this role is signed in. If not, say so."""
+    if session["email"] == "":
+        print("Please sign in first (Accounts menu, option 2).")
+        return False
+    if session["role"] != role:
+        print("This part of the menu is for a " + role + " account.")
+        return False
+    return True
+
+
+def my_account():
+    """The account of the user who is signed in."""
+    return find_account(records("accounts"), session["email"])
+
+
+def my_profile():
+    """The profile of the job seeker who is signed in."""
+    return find_by_id(records("profiles"), my_account()["id"])
+
+
+def my_organisation():
+    """The organisation of the recruiter who is signed in."""
+    return find_by_id(records("organisations"),
+                      my_account().get("organisation_id", ""))
+
+
+def my_applications():
+    """The applications made by the job seeker who is signed in."""
+    found = []
+    for application in records("applications"):
+        if application["user_id"] == my_account()["id"]:
+            found.append(application)
+    return found
+
+
+def applied_ids():
+    """Ids of the vacancies the job seeker has an active application for."""
+    ids = []
+    for application in my_applications():
+        if application["status"] not in ["draft", "withdrawn"]:
+            ids.append(application["vacancy_id"])
+    return ids
+
+
+def my_shortlist():
+    """The shortlist entries of the job seeker who is signed in."""
+    user_id = my_account()["id"]
+    record = find_by_id(records("shortlists"), user_id)
+    if record is None:
+        record = {"id": user_id, "entries": []}
+        records("shortlists").append(record)
+    return record["entries"]
+
+
+def is_advertised(vacancy):
+    """True once a vacancy is published and its advert has opened.
+
+    The search menu does not show a job seeker a vacancy before then,
+    the same as the list of open vacancies (US10).
+    """
+    return (vacancy["status"] != "draft"
+            and vacancy["publish_date"] <= today())
+
+
+def has_passed(deadline):
+    """True if the deadline is a date and it was before today."""
+    return to_date(deadline) is not None and deadline < today()
+
+
+def choose_vacancy():
+    """Ask for a vacancy id. Returns {} if there is no such vacancy."""
+    vacancy = find_by_id(records("vacancies"), ask("Vacancy id: ").upper())
+    if vacancy is None:
+        return {}
+    return vacancy
+
+
+def choose_application(choices):
+    """Ask for an application id. Returns {} if it is not in choices."""
+    application = find_by_id(choices, ask("Application id: ").upper())
+    if application is None:
+        return {}
+    return application
+
+
+def vacancy_of(application):
+    """The vacancy an application is for ({} if it has been removed)."""
+    vacancy = find_by_id(records("vacancies"), application["vacancy_id"])
+    if vacancy is None:
+        return {}
+    return vacancy
+
+
+def open_vacancies():
+    """The vacancies a job seeker can see today (uses US10)."""
+    groups = search.group_open_vacancies(records("vacancies"), [], today())
+    found = []
+    for name in groups:
+        for item in groups[name]:
+            found.append(find_by_id(records("vacancies"), item["id"]))
+    return found
+
+
+def known_locations():
+    """Every location that appears on a vacancy."""
+    locations = []
+    for vacancy in records("vacancies"):
+        if vacancy["location"] not in locations + [""]:
+            locations.append(vacancy["location"])
+    return locations
+
+
+def pay_text(vacancy):
+    """Describe a vacancy's pay in a few words."""
+    if vacancy.get("pay_min", 0) == 0 and vacancy.get("pay_max", 0) == 0:
+        return "pay not shown"
+    return ("£" + str(vacancy.get("pay_min", 0)) + " to £"
+            + str(vacancy.get("pay_max", 0)) + " per "
+            + vacancy.get("pay_unit", "?"))
+
+
+def closes_text(deadline):
+    """Say when a vacancy closes."""
+    if deadline == "":
+        return "no closing date"
+    return "closes " + deadline
+
+
+def print_vacancy_line(vacancy):
+    """Print one line about a vacancy."""
+    print("  " + vacancy["id"] + "  " + vacancy["title"] + ", "
+          + vacancy["organisation"] + ", " + vacancy["location"] + ", "
+          + pay_text(vacancy) + ", " + closes_text(vacancy["deadline"]))
+
+
+def remember_results(found):
+    """Keep the last search results so that they can be ranked (US17)."""
+    results.clear()
+    results.extend(found)
+
+
+def set_app_time():
+    """Main menu option 5: fix the date and time the app uses."""
+    print("The app is using " + now())
+    answer = ask("New date and time as YYYY-MM-DD HH:MM "
+                 "(Enter to use the computer's clock): ")
+    if answer == "":
+        data["app_time"] = ""
+        print("Now using the computer's clock.")
+        return
+    try:
+        moment = datetime.strptime(answer, "%Y-%m-%d %H:%M")
+    except ValueError:
+        print("That is not a date and time, so nothing was changed.")
+        return
+    # stored with the zeros in, so 2026-12-2 9:00 becomes 2026-12-02 09:00
+    data["app_time"] = str(moment)[:16]
+    print("The app is now using " + data["app_time"])
+
+
+# ---------------------------------------------------------------------
+# Section 1: accounts and profiles (US01 to US09)
+# ---------------------------------------------------------------------
+
+def accounts_menu():
+    """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
+    print("Not built yet.")
+
+
+# ---------------------------------------------------------------------
+# Section 2: search and discovery (US10 to US18)
+# ---------------------------------------------------------------------
+
+def search_menu():
+    """Section 2: Job Search and Discovery (US10 to US18)"""
+    print("Not built yet.")
+
+
+# ---------------------------------------------------------------------
+# Section 3: shortlisting and applying (US19 to US27)
+# ---------------------------------------------------------------------
+
+def applications_menu():
+    """Section 3: Shortlisting and Applying (US19 to US27)"""
+    print("Not built yet.")
+
+
+# ---------------------------------------------------------------------
+# Section 4: employers and vacancy management (US28 to US36)
+# ---------------------------------------------------------------------
+
+def vacancies_menu():
+    """Section 4: Employers and Vacancy Management (US28 to US36)"""
+    print("Not built yet.")
+
+
 def main():
+    """Load the saved data, then show the main menu until the user quits."""
+    data.update(load_data())
+    if not data:
+        print("The data file is missing or cannot be read, so the app "
+              "is starting empty.")
     while True:
         print("\n=== Job Finder ===")
+        print("Date: " + now() + "   Signed in: "
+              + (session["email"] or "nobody"))
         print("1. Accounts and profiles   (Section 1)")
         print("2. Search and discovery    (Section 2)")
         print("3. Shortlisting and applying (Section 3)")
         print("4. Employers and vacancies (Section 4)")
+        print("5. Change the date the app uses")
         print("0. Quit")
         choice = input("Choose an option: ").strip()
 
         if choice == "0":
+            save()
             print("Goodbye.")
             break
-        elif choice in ("1", "2", "3", "4"):
-            print("Not built yet.")
+        elif choice == "1":
+            accounts_menu()
+        elif choice == "2":
+            search_menu()
+        elif choice == "3":
+            applications_menu()
+        elif choice == "4":
+            vacancies_menu()
+        elif choice == "5":
+            set_app_time()
         else:
             print("Invalid option, please try again.")
+        save()
 
 
 if __name__ == "__main__":
