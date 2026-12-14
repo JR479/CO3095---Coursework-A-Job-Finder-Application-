@@ -1,0 +1,1126 @@
+{
+  "app_time": "2026-12-14 09:00",
+  "accounts": [
+    {
+      "id": "U1",
+      "name": "Sam Carter",
+      "email": "sam@example.com",
+      "password": "Leicester1",
+      "role": "seeker",
+      "verified": true,
+      "disabled": false,
+      "failed_attempts": 0,
+      "locked_until": ""
+    },
+    {
+      "id": "U2",
+      "name": "Priya Shah",
+      "email": "priya@example.com",
+      "password": "Leicester1",
+      "role": "seeker",
+      "verified": true,
+      "disabled": false,
+      "failed_attempts": 0,
+      "locked_until": ""
+    },
+    {
+      "id": "U3",
+      "name": "Dan Hughes",
+      "email": "dan@example.com",
+      "password": "Leicester1",
+      "role": "seeker",
+      "verified": true,
+      "disabled": true,
+      "failed_attempts": 0,
+      "locked_until": ""
+    },
+    {
+      "id": "U4",
+      "name": "Una Reid",
+      "email": "una@example.com",
+      "password": "Leicester1",
+      "role": "seeker",
+      "verified": false,
+      "disabled": false,
+      "failed_attempts": 0,
+      "locked_until": ""
+    },
+    {
+      "id": "U5",
+      "name": "Rita Jones",
+      "email": "rita@example.com",
+      "password": "Leicester1",
+      "role": "recruiter",
+      "verified": true,
+      "disabled": false,
+      "failed_attempts": 0,
+      "locked_until": "",
+      "organisation_id": "O1"
+    },
+    {
+      "id": "U6",
+      "name": "Omar Khan",
+      "email": "omar@example.com",
+      "password": "Leicester1",
+      "role": "recruiter",
+      "verified": true,
+      "disabled": false,
+      "failed_attempts": 0,
+      "locked_until": "",
+      "organisation_id": "O2"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "U1",
+      "email": "sam@example.com",
+      "name": "Sam Carter",
+      "phone": "07700 900123",
+      "postcode": "LE1 7RH",
+      "headline": "Computer science graduate looking for a data role",
+      "revision": 12,
+      "jobs": [
+        {
+          "id": "U1-J1",
+          "employer": "Leicester City Library",
+          "title": "IT Assistant",
+          "start_date": "2023-06-01",
+          "end_date": "2024-05-31",
+          "current": false
+        },
+        {
+          "id": "U1-J2",
+          "employer": "Cornerhouse Cafe",
+          "title": "Shift Supervisor",
+          "start_date": "2024-03-01",
+          "end_date": "2024-08-31",
+          "current": false
+        },
+        {
+          "id": "U1-J3",
+          "employer": "DataWorks Ltd",
+          "title": "Data Intern",
+          "start_date": "2026-07-01",
+          "end_date": "",
+          "current": true
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "U1-Q1",
+          "title": "BSc Computer Science",
+          "type": "degree",
+          "start_date": "2021-09-27",
+          "status": "completed",
+          "award_date": "2024-07-15",
+          "result": "2:1",
+          "expiry_date": ""
+        },
+        {
+          "id": "U1-Q2",
+          "title": "First Aid at Work",
+          "type": "certificate",
+          "start_date": "2023-02-27",
+          "status": "completed",
+          "award_date": "2023-03-01",
+          "result": "Pass",
+          "expiry_date": "2026-03-01"
+        },
+        {
+          "id": "U1-Q3",
+          "title": "ISTQB Foundation",
+          "type": "certificate",
+          "start_date": "2025-04-01",
+          "status": "completed",
+          "award_date": "2025-05-10",
+          "result": "Pass",
+          "expiry_date": ""
+        },
+        {
+          "id": "U1-Q4",
+          "title": "MSc Data Science",
+          "type": "degree",
+          "start_date": "2026-09-28",
+          "status": "ongoing",
+          "award_date": "",
+          "result": "",
+          "expiry_date": ""
+        }
+      ],
+      "skills": [
+        {
+          "id": "U1-S1",
+          "name": "SQL",
+          "level": 3,
+          "evidence": [
+            {
+              "type": "job",
+              "id": "U1-J3"
+            }
+          ]
+        },
+        {
+          "id": "U1-S2",
+          "name": "Python",
+          "level": 3,
+          "evidence": [
+            {
+              "type": "qualification",
+              "id": "U1-Q1"
+            }
+          ]
+        },
+        {
+          "id": "U1-S3",
+          "name": "Excel",
+          "level": 1,
+          "evidence": [
+            {
+              "type": "job",
+              "id": "U1-J1"
+            }
+          ]
+        }
+      ],
+      "cv": {
+        "path": "jobfinder/sample_cv.txt",
+        "label": "Sam Carter CV",
+        "size": 756,
+        "version": 1
+      },
+      "preferences": {
+        "remote_only": false,
+        "region": "East Midlands",
+        "locations": [
+          "Leicester",
+          "Nottingham"
+        ],
+        "onsite_days": 3,
+        "weekdays": [
+          "Monday",
+          "Tuesday",
+          "Wednesday"
+        ],
+        "contract_types": [
+          "permanent",
+          "fixed-term"
+        ],
+        "available_from": "2027-01-04",
+        "available_until": "",
+        "min_contract_months": 6,
+        "max_weekly_hours": 38,
+        "target_salary": 30000
+      }
+    },
+    {
+      "id": "U2",
+      "email": "priya@example.com",
+      "name": "Priya Shah",
+      "phone": "07700 900456",
+      "postcode": "",
+      "headline": "",
+      "revision": 3,
+      "jobs": [],
+      "qualifications": [],
+      "skills": [],
+      "cv": {
+        "path": "priya_cv.pdf",
+        "label": "Priya Shah CV",
+        "size": 48211,
+        "version": 1
+      },
+      "preferences": {}
+    },
+    {
+      "id": "U3",
+      "email": "dan@example.com",
+      "name": "Dan Hughes",
+      "phone": "",
+      "postcode": "",
+      "headline": "",
+      "revision": 1,
+      "jobs": [],
+      "qualifications": [],
+      "skills": [],
+      "cv": {},
+      "preferences": {}
+    },
+    {
+      "id": "U4",
+      "email": "una@example.com",
+      "name": "Una Reid",
+      "phone": "",
+      "postcode": "",
+      "headline": "",
+      "revision": 1,
+      "jobs": [],
+      "qualifications": [],
+      "skills": [],
+      "cv": {},
+      "preferences": {}
+    }
+  ],
+  "organisations": [
+    {
+      "id": "O1",
+      "name": "Foxton Analytics",
+      "website": "https://www.example.com/foxton",
+      "description": "A data consultancy based in Leicester.",
+      "locations": [
+        "Leicester",
+        "London",
+        "Nottingham"
+      ],
+      "primary_site": "Leicester",
+      "public": true,
+      "revision": 3,
+      "invitations": [
+        {
+          "code": "O1-4821",
+          "email": "newstarter@example.com",
+          "expires": "2026-12-31",
+          "used": false
+        },
+        {
+          "code": "O1-1067",
+          "email": "late@example.com",
+          "expires": "2026-11-30",
+          "used": false
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "name": "Soar Valley Care",
+      "website": "",
+      "description": "",
+      "locations": [],
+      "primary_site": "",
+      "public": false,
+      "revision": 1,
+      "invitations": []
+    }
+  ],
+  "vacancies": [
+    {
+      "id": "V1",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Junior Data Analyst",
+      "description": "Prepare weekly reports and dashboards for retail clients using SQL and Excel.",
+      "location": "Leicester",
+      "arrangement": "hybrid",
+      "sites": [
+        "Leicester"
+      ],
+      "remote_regions": [],
+      "onsite_days": 2,
+      "required_weekdays": [
+        "Tuesday",
+        "Wednesday"
+      ],
+      "contract_type": "permanent",
+      "start_date": "2027-02-01",
+      "end_date": "",
+      "weekly_hours": 37,
+      "paid_weeks": 52,
+      "pay_min": 30000,
+      "pay_max": 34000,
+      "pay_unit": "year",
+      "essential_skills": [
+        {
+          "name": "SQL",
+          "level": 3
+        },
+        {
+          "name": "Excel",
+          "level": 2
+        }
+      ],
+      "essential_qualifications": [
+        "BSc Computer Science"
+      ],
+      "min_experience_months": 12,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "2026-11-20",
+      "deadline": "2026-12-14",
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "V2",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Python Developer",
+      "description": "Build and test Python services for our data pipeline. Home based with no office days.",
+      "location": "Remote",
+      "arrangement": "remote",
+      "sites": [],
+      "remote_regions": [
+        "East Midlands",
+        "West Midlands"
+      ],
+      "onsite_days": 0,
+      "required_weekdays": [],
+      "contract_type": "fixed-term",
+      "start_date": "2027-02-01",
+      "end_date": "2027-07-31",
+      "weekly_hours": 35,
+      "paid_weeks": 52,
+      "pay_min": 18,
+      "pay_max": 22,
+      "pay_unit": "hour",
+      "essential_skills": [
+        {
+          "name": "Python",
+          "level": 4
+        }
+      ],
+      "essential_qualifications": [],
+      "min_experience_months": 6,
+      "cv_required": true,
+      "cover_letter_required": true,
+      "publish_date": "2026-12-01",
+      "deadline": "2026-12-18",
+      "status": "published",
+      "revision": 2
+    },
+    {
+      "id": "V3",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Graduate Software Tester",
+      "description": "Plan and run manual tests for web applications. Training is provided.",
+      "location": "London",
+      "arrangement": "on-site",
+      "sites": [
+        "London"
+      ],
+      "remote_regions": [],
+      "onsite_days": 5,
+      "required_weekdays": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+      ],
+      "contract_type": "permanent",
+      "start_date": "2027-03-01",
+      "end_date": "",
+      "weekly_hours": 40,
+      "paid_weeks": 52,
+      "pay_min": 2200,
+      "pay_max": 2400,
+      "pay_unit": "month",
+      "essential_skills": [],
+      "essential_qualifications": [
+        "ISTQB Foundation",
+        "First Aid at Work"
+      ],
+      "min_experience_months": 0,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "2026-12-12",
+      "deadline": "2027-01-15",
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "V4",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Database Administrator",
+      "description": "Look after SQL Server databases, backups and access requests.",
+      "location": "Nottingham",
+      "arrangement": "on-site",
+      "sites": [
+        "Nottingham",
+        "Leicester"
+      ],
+      "remote_regions": [],
+      "onsite_days": 4,
+      "required_weekdays": [
+        "Monday"
+      ],
+      "contract_type": "permanent",
+      "start_date": "2027-02-15",
+      "end_date": "",
+      "weekly_hours": 37,
+      "paid_weeks": 52,
+      "pay_min": 0,
+      "pay_max": 0,
+      "pay_unit": "",
+      "essential_skills": [
+        {
+          "name": "SQL",
+          "level": 4
+        }
+      ],
+      "essential_qualifications": [],
+      "min_experience_months": 24,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "2026-11-01",
+      "deadline": "2027-01-31",
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "V5",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "IT Support Technician",
+      "description": "Part-time help desk support for staff laptops and accounts.",
+      "location": "Leicester",
+      "arrangement": "on-site",
+      "sites": [
+        "Leicester"
+      ],
+      "remote_regions": [],
+      "onsite_days": 3,
+      "required_weekdays": [],
+      "contract_type": "permanent",
+      "start_date": "",
+      "end_date": "",
+      "weekly_hours": 20,
+      "paid_weeks": 52,
+      "pay_min": 11.5,
+      "pay_max": 12.5,
+      "pay_unit": "hour",
+      "essential_skills": [],
+      "essential_qualifications": [],
+      "min_experience_months": 0,
+      "cv_required": false,
+      "cover_letter_required": false,
+      "publish_date": "2026-10-01",
+      "deadline": "",
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "V6",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Web Developer",
+      "description": "",
+      "location": "Remote",
+      "arrangement": "",
+      "sites": [],
+      "remote_regions": [],
+      "onsite_days": 0,
+      "required_weekdays": [],
+      "contract_type": "permanent",
+      "start_date": "",
+      "end_date": "",
+      "weekly_hours": 0,
+      "paid_weeks": 52,
+      "pay_min": 0,
+      "pay_max": 0,
+      "pay_unit": "",
+      "essential_skills": [],
+      "essential_qualifications": [],
+      "min_experience_months": 0,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "",
+      "deadline": "",
+      "status": "draft",
+      "revision": 1
+    },
+    {
+      "id": "V7",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Data Engineer",
+      "description": "Design data pipelines in Python and SQL for our analysts.",
+      "location": "Leicester",
+      "arrangement": "hybrid",
+      "sites": [
+        "Leicester"
+      ],
+      "remote_regions": [],
+      "onsite_days": 2,
+      "required_weekdays": [],
+      "contract_type": "permanent",
+      "start_date": "2027-03-01",
+      "end_date": "",
+      "weekly_hours": 37,
+      "paid_weeks": 52,
+      "pay_min": 38000,
+      "pay_max": 45000,
+      "pay_unit": "year",
+      "essential_skills": [
+        {
+          "name": "Python",
+          "level": 3
+        },
+        {
+          "name": "SQL",
+          "level": 3
+        }
+      ],
+      "essential_qualifications": [],
+      "min_experience_months": 12,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "2026-12-20",
+      "deadline": "2027-01-20",
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "V8",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Business Analyst",
+      "description": "Gather requirements from clients and write them up for the developers.",
+      "location": "London",
+      "arrangement": "hybrid",
+      "sites": [
+        "London"
+      ],
+      "remote_regions": [],
+      "onsite_days": 2,
+      "required_weekdays": [],
+      "contract_type": "permanent",
+      "start_date": "",
+      "end_date": "",
+      "weekly_hours": 37,
+      "paid_weeks": 52,
+      "pay_min": 32000,
+      "pay_max": 36000,
+      "pay_unit": "year",
+      "essential_skills": [],
+      "essential_qualifications": [],
+      "min_experience_months": 0,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "2026-10-15",
+      "deadline": "2026-12-20",
+      "status": "closed",
+      "revision": 2
+    },
+    {
+      "id": "V9",
+      "organisation_id": "O1",
+      "organisation": "Foxton Analytics",
+      "recruiter": "rita@example.com",
+      "title": "Service Desk Analyst",
+      "description": "First line support by phone and email.",
+      "location": "Leicester",
+      "arrangement": "on-site",
+      "sites": [
+        "Leicester"
+      ],
+      "remote_regions": [],
+      "onsite_days": 5,
+      "required_weekdays": [],
+      "contract_type": "permanent",
+      "start_date": "",
+      "end_date": "",
+      "weekly_hours": 37,
+      "paid_weeks": 52,
+      "pay_min": 24000,
+      "pay_max": 26000,
+      "pay_unit": "year",
+      "essential_skills": [],
+      "essential_qualifications": [],
+      "min_experience_months": 0,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "2026-11-01",
+      "deadline": "2026-12-10",
+      "status": "published",
+      "revision": 1
+    },
+    {
+      "id": "V10",
+      "organisation_id": "O2",
+      "organisation": "Soar Valley Care",
+      "recruiter": "omar@example.com",
+      "title": "Care Coordinator",
+      "description": "Organise home visits and keep care records up to date.",
+      "location": "Leicester",
+      "arrangement": "on-site",
+      "sites": [
+        "Leicester"
+      ],
+      "remote_regions": [],
+      "onsite_days": 5,
+      "required_weekdays": [],
+      "contract_type": "permanent",
+      "start_date": "",
+      "end_date": "",
+      "weekly_hours": 37,
+      "paid_weeks": 52,
+      "pay_min": 25000,
+      "pay_max": 27000,
+      "pay_unit": "year",
+      "essential_skills": [],
+      "essential_qualifications": [],
+      "min_experience_months": 0,
+      "cv_required": true,
+      "cover_letter_required": false,
+      "publish_date": "",
+      "deadline": "2027-01-31",
+      "status": "draft",
+      "revision": 1
+    }
+  ],
+  "applications": [
+    {
+      "id": "A1",
+      "user_id": "U1",
+      "email": "sam@example.com",
+      "name": "Sam Carter",
+      "phone": "07700 900123",
+      "postcode": "LE1 7RH",
+      "vacancy_id": "V1",
+      "vacancy_title": "Junior Data Analyst",
+      "organisation_id": "O1",
+      "status": "under review",
+      "cv": {
+        "path": "jobfinder/sample_cv.txt",
+        "label": "Sam Carter CV",
+        "size": 756,
+        "version": 1
+      },
+      "cover_letter": "",
+      "warnings": [],
+      "revision": 3,
+      "profile_revision": 11,
+      "vacancy_revision": 1,
+      "created": "2026-12-02",
+      "submitted": "2026-12-02",
+      "history": [
+        {
+          "date": "2026-12-02",
+          "status": "submitted",
+          "note": ""
+        },
+        {
+          "date": "2026-12-08",
+          "status": "under review",
+          "note": ""
+        }
+      ],
+      "follow_up": "2026-12-10",
+      "request_id": "REQ-A1",
+      "receipt": "R-A1-20261202",
+      "assessment": {},
+      "assessment_revision": 0
+    },
+    {
+      "id": "A2",
+      "user_id": "U1",
+      "email": "sam@example.com",
+      "name": "Sam Carter",
+      "phone": "07700 900123",
+      "postcode": "LE1 7RH",
+      "vacancy_id": "V4",
+      "vacancy_title": "Database Administrator",
+      "organisation_id": "O1",
+      "status": "draft",
+      "cv": {
+        "path": "jobfinder/sample_cv.txt",
+        "label": "Sam Carter CV",
+        "size": 756,
+        "version": 1
+      },
+      "cover_letter": "",
+      "warnings": [],
+      "revision": 1,
+      "profile_revision": 11,
+      "vacancy_revision": 1,
+      "created": "2026-12-05",
+      "submitted": "",
+      "history": [],
+      "follow_up": "",
+      "request_id": "",
+      "receipt": "",
+      "assessment": {},
+      "assessment_revision": 0
+    },
+    {
+      "id": "A3",
+      "user_id": "U2",
+      "email": "priya@example.com",
+      "name": "Priya Shah",
+      "phone": "07700 900456",
+      "postcode": "",
+      "vacancy_id": "V1",
+      "vacancy_title": "Junior Data Analyst",
+      "organisation_id": "O1",
+      "status": "submitted",
+      "cv": {
+        "path": "priya_cv.pdf",
+        "label": "Priya Shah CV",
+        "size": 48211,
+        "version": 1
+      },
+      "cover_letter": "",
+      "warnings": [],
+      "revision": 2,
+      "profile_revision": 3,
+      "vacancy_revision": 1,
+      "created": "2026-12-08",
+      "submitted": "2026-12-08",
+      "history": [
+        {
+          "date": "2026-12-08",
+          "status": "submitted",
+          "note": ""
+        }
+      ],
+      "follow_up": "",
+      "request_id": "REQ-A3",
+      "receipt": "R-A3-20261208",
+      "assessment": {},
+      "assessment_revision": 0
+    },
+    {
+      "id": "A4",
+      "user_id": "U2",
+      "email": "priya@example.com",
+      "name": "Priya Shah",
+      "phone": "07700 900456",
+      "postcode": "",
+      "vacancy_id": "V2",
+      "vacancy_title": "Python Developer",
+      "organisation_id": "O1",
+      "status": "submitted",
+      "cv": {
+        "path": "priya_cv.pdf",
+        "label": "Priya Shah CV",
+        "size": 48211,
+        "version": 1
+      },
+      "cover_letter": "",
+      "warnings": [],
+      "revision": 2,
+      "profile_revision": 3,
+      "vacancy_revision": 1,
+      "created": "2026-12-09",
+      "submitted": "2026-12-09",
+      "history": [
+        {
+          "date": "2026-12-09",
+          "status": "submitted",
+          "note": ""
+        }
+      ],
+      "follow_up": "",
+      "request_id": "REQ-A4",
+      "receipt": "R-A4-20261209",
+      "assessment": {},
+      "assessment_revision": 0
+    },
+    {
+      "id": "A5",
+      "user_id": "U1",
+      "email": "sam@example.com",
+      "name": "Sam Carter",
+      "phone": "07700 900123",
+      "postcode": "LE1 7RH",
+      "vacancy_id": "V8",
+      "vacancy_title": "Business Analyst",
+      "organisation_id": "O1",
+      "status": "unsuccessful",
+      "cv": {
+        "path": "jobfinder/sample_cv.txt",
+        "label": "Sam Carter CV",
+        "size": 756,
+        "version": 1
+      },
+      "cover_letter": "",
+      "warnings": [],
+      "revision": 4,
+      "profile_revision": 9,
+      "vacancy_revision": 1,
+      "created": "2026-10-20",
+      "submitted": "2026-10-20",
+      "history": [
+        {
+          "date": "2026-10-20",
+          "status": "submitted",
+          "note": ""
+        },
+        {
+          "date": "2026-10-27",
+          "status": "under review",
+          "note": ""
+        },
+        {
+          "date": "2026-11-06",
+          "status": "unsuccessful",
+          "note": "Another candidate had more experience"
+        }
+      ],
+      "follow_up": "",
+      "request_id": "REQ-A5",
+      "receipt": "R-A5-20261020",
+      "assessment": {},
+      "assessment_revision": 0
+    },
+    {
+      "id": "A6",
+      "user_id": "U1",
+      "email": "sam@example.com",
+      "name": "Sam Carter",
+      "phone": "07700 900123",
+      "postcode": "LE1 7RH",
+      "vacancy_id": "V9",
+      "vacancy_title": "Service Desk Analyst",
+      "organisation_id": "O1",
+      "status": "withdrawn",
+      "cv": {
+        "path": "jobfinder/sample_cv.txt",
+        "label": "Sam Carter CV",
+        "size": 756,
+        "version": 1
+      },
+      "cover_letter": "",
+      "warnings": [],
+      "revision": 3,
+      "profile_revision": 10,
+      "vacancy_revision": 1,
+      "created": "2026-11-05",
+      "submitted": "2026-11-05",
+      "history": [
+        {
+          "date": "2026-11-05",
+          "status": "submitted",
+          "note": ""
+        },
+        {
+          "date": "2026-11-12",
+          "status": "withdrawn",
+          "note": "Accepted another offer"
+        }
+      ],
+      "follow_up": "",
+      "request_id": "REQ-A6",
+      "receipt": "R-A6-20261105",
+      "assessment": {},
+      "assessment_revision": 0
+    }
+  ],
+  "shortlists": [
+    {
+      "id": "U1",
+      "entries": [
+        {
+          "vacancy_id": "V2",
+          "priority": 1,
+          "notes": "Ask about the on-call rota",
+          "archived": false,
+          "applied": false,
+          "saved": {
+            "id": "V2",
+            "organisation_id": "O1",
+            "organisation": "Foxton Analytics",
+            "recruiter": "rita@example.com",
+            "title": "Python Developer",
+            "description": "Build and test Python services for our data pipeline. Home based with no office days.",
+            "location": "Remote",
+            "arrangement": "remote",
+            "sites": [],
+            "remote_regions": [
+              "East Midlands",
+              "West Midlands"
+            ],
+            "onsite_days": 0,
+            "required_weekdays": [],
+            "contract_type": "fixed-term",
+            "start_date": "2027-02-01",
+            "end_date": "2027-07-31",
+            "weekly_hours": 35,
+            "paid_weeks": 52,
+            "pay_min": 18,
+            "pay_max": 22,
+            "pay_unit": "hour",
+            "essential_skills": [
+              {
+                "name": "Python",
+                "level": 4
+              }
+            ],
+            "essential_qualifications": [],
+            "min_experience_months": 6,
+            "cv_required": true,
+            "cover_letter_required": true,
+            "publish_date": "2026-12-01",
+            "deadline": "2026-12-18",
+            "status": "published",
+            "revision": 2
+          }
+        },
+        {
+          "vacancy_id": "V3",
+          "priority": 2,
+          "notes": "",
+          "archived": false,
+          "applied": false,
+          "saved": {
+            "id": "V3",
+            "organisation_id": "O1",
+            "organisation": "Foxton Analytics",
+            "recruiter": "rita@example.com",
+            "title": "Graduate Software Tester",
+            "description": "Plan and run manual tests for web applications. Training is provided.",
+            "location": "London",
+            "arrangement": "on-site",
+            "sites": [
+              "London"
+            ],
+            "remote_regions": [],
+            "onsite_days": 5,
+            "required_weekdays": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "contract_type": "permanent",
+            "start_date": "2027-03-01",
+            "end_date": "",
+            "weekly_hours": 40,
+            "paid_weeks": 52,
+            "pay_min": 2200,
+            "pay_max": 2400,
+            "pay_unit": "month",
+            "essential_skills": [],
+            "essential_qualifications": [
+              "ISTQB Foundation",
+              "First Aid at Work"
+            ],
+            "min_experience_months": 0,
+            "cv_required": true,
+            "cover_letter_required": false,
+            "publish_date": "2026-12-12",
+            "deadline": "2027-01-15",
+            "status": "published",
+            "revision": 1
+          }
+        },
+        {
+          "vacancy_id": "V8",
+          "priority": 4,
+          "notes": "",
+          "archived": true,
+          "applied": true,
+          "saved": {
+            "id": "V8",
+            "organisation_id": "O1",
+            "organisation": "Foxton Analytics",
+            "recruiter": "rita@example.com",
+            "title": "Business Analyst",
+            "description": "Gather requirements from clients and write them up for the developers.",
+            "location": "London",
+            "arrangement": "hybrid",
+            "sites": [
+              "London"
+            ],
+            "remote_regions": [],
+            "onsite_days": 2,
+            "required_weekdays": [],
+            "contract_type": "permanent",
+            "start_date": "",
+            "end_date": "",
+            "weekly_hours": 37,
+            "paid_weeks": 52,
+            "pay_min": 32000,
+            "pay_max": 36000,
+            "pay_unit": "year",
+            "essential_skills": [],
+            "essential_qualifications": [],
+            "min_experience_months": 0,
+            "cv_required": true,
+            "cover_letter_required": false,
+            "publish_date": "2026-10-15",
+            "deadline": "2026-12-20",
+            "status": "closed",
+            "revision": 2
+          }
+        },
+        {
+          "vacancy_id": "V0",
+          "priority": 5,
+          "notes": "",
+          "archived": true,
+          "applied": false,
+          "saved": {
+            "id": "V0",
+            "organisation_id": "O1",
+            "organisation": "Foxton Analytics",
+            "recruiter": "rita@example.com",
+            "title": "Reporting Analyst",
+            "description": "Build monthly reports in Python and Excel.",
+            "location": "Leicester",
+            "arrangement": "hybrid",
+            "sites": [
+              "Leicester"
+            ],
+            "remote_regions": [],
+            "onsite_days": 2,
+            "required_weekdays": [],
+            "contract_type": "permanent",
+            "start_date": "",
+            "end_date": "",
+            "weekly_hours": 37,
+            "paid_weeks": 52,
+            "pay_min": 29000,
+            "pay_max": 31000,
+            "pay_unit": "year",
+            "essential_skills": [],
+            "essential_qualifications": [],
+            "min_experience_months": 0,
+            "cv_required": true,
+            "cover_letter_required": false,
+            "publish_date": "2026-10-05",
+            "deadline": "2026-11-30",
+            "status": "published",
+            "revision": 1
+          }
+        }
+      ]
+    }
+  ],
+  "saved_searches": [
+    {
+      "id": "S1",
+      "owner": "U1",
+      "name": "Python jobs",
+      "criteria": {
+        "query": "python",
+        "location": "",
+        "arrangement": "",
+        "contract_type": "",
+        "minimum_salary": 0
+      },
+      "snapshot": {
+        "V2": 1,
+        "V0": 1
+      },
+      "snapshot_criteria": {
+        "query": "python",
+        "location": "",
+        "arrangement": "",
+        "contract_type": "",
+        "minimum_salary": 0
+      }
+    }
+  ],
+  "reset_codes": []
+}
