@@ -318,11 +318,28 @@ def set_app_time():
 # Section 1: accounts and profiles (US01 to US09)
 # ---------------------------------------------------------------------
 
+def register_seeker():
+    """US01"""
+    name = ask("Name: ")
+    email = ask("Email: ")
+    password = ask("Password: ")
+    confirm = ask("Password again: ")
+    message = accounts.register_job_seeker(name, email, password, confirm,
+                                           records("accounts"),
+                                           accounts.COMMON_PASSWORDS)
+    print(message)
+    if message.startswith("Account created"):
+        account = find_account(records("accounts"), email)
+        records("profiles").append(accounts.new_profile(account))
+
+
 def accounts_menu():
     """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
-    print("Not built yet.")
-
-
+    print("\n--- Accounts and profiles ---")
+    print("1. Register as a job seeker")
+    choice = ask("Choose an option (Enter to go back): ")
+    if choice == "1":
+        register_seeker()
 # ---------------------------------------------------------------------
 # Section 2: search and discovery (US10 to US18)
 # ---------------------------------------------------------------------

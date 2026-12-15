@@ -1,5 +1,21 @@
 """Section 1: Job Seeker Accounts and Profiles"""
 
+from jobfinder import (MIN_PASSWORD_LENGTH, find_account,
+                       has_required_characters, is_valid_email, next_id,
+                       save_record)
+
+# Passwords that are too easy to guess (checked in lower case).
+COMMON_PASSWORDS = ["password1", "password123", "qwerty123", "letmein1",
+                    "welcome1", "abc12345", "iloveyou1"]
+
+def new_profile(account):
+    """Return an empty profile for a newly registered job seeker."""
+    return {"id": account["id"], "email": account["email"],
+            "name": account["name"], "phone": "", "postcode": "",
+            "headline": "", "revision": 1, "jobs": [],
+            "qualifications": [], "skills": [], "cv": {},
+            "preferences": {}}
+
 
 def register_job_seeker(name: str, email: str, password: str,
                         confirm_password: str, accounts: list,
@@ -8,7 +24,43 @@ def register_job_seeker(name: str, email: str, password: str,
     specific feedback on invalid details so that I can complete
     registration.
     """
-    raise NotImplementedError
+    # 1.
+    if name.strip() == "":
+        return "Error: please enter your name"
+    # 2.
+    if not is_valid_email(email):
+        return "Error: that does not look like an email address"
+    # 3.
+    if find_account(accounts, email) is not None:
+        return "Error: an account with that email already exists"
+    # 4.
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return ("Error: the password needs at least "
+                + str(MIN_PASSWORD_LENGTH) + " characters")
+    # 5.
+    if not has_required_characters(password):
+        return ("Error: the password needs a capital letter, a small "
+                "letter and a number")
+    username = email.split("@")[0].lower()
+    # 6.
+    if username in password.lower():
+        return "Error: the password must not contain your email name"
+    # 7.
+    if password.lower() in blocked_passwords:
+        return "Error: that password is too common, choose another"
+    # 8.
+    if password != confirm_password:
+        return "Error: the two passwords do not match"
+    account = {"id": next_id(accounts, "U"), "name": name.strip(),
+               "email": email.lower(), "password": password,
+               "role": "seeker", "verified": True, "disabled": False,
+               "failed_attempts": 0, "locked_until": ""}
+    accounts.append(account)
+    # 9.
+    if not save_record("accounts", account):
+        accounts.remove(account)
+        return "Error: the account could not be saved, please try again"
+    return "Account created for " + account["email"]
 
 
 def sign_in(email: str, password: str, accounts: list, session: dict,
