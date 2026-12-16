@@ -7,6 +7,14 @@ def _find_organisation(organisations, name):
             return organisation
     return None
 
+def _find_invitation(organisations, code):
+    for organisation in organisations:
+        for invitation in organisation.get("invitations", []):
+            if invitation["code"] == code.strip():
+                return [organisation, invitation]
+    return None
+
+
 
 
 def register_recruiter(name: str, email: str, password: str,
