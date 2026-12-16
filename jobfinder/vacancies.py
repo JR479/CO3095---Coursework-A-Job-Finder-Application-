@@ -1,5 +1,13 @@
 """Section 4: Employers and Vacancy Management"""
 
+def _find_organisation(organisations, name):
+    #Finds the organisation with the name that its searching for
+    for organisation in organisations:
+        if organisation["name"].lower() == name.strip().lower():
+            return organisation
+    return None
+
+
 
 def register_recruiter(name: str, email: str, password: str,
                        organisation_name: str, invitation_code: str,
