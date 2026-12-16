@@ -14,6 +14,18 @@ def _find_invitation(organisations, code):
                 return [organisation, invitation]
     return None
 
+def _join_or_create(organisations, organisation_name, found):
+#Takes the invitation and then returns the organisation that sent it, or creates a new one
+    if found is not None:
+        found[1]["used"] = True
+        return found[0]
+    organisation = {"id": next_id(organisations, "O"),
+                    "name": organisation_name.strip(), "website": "",
+                    "description": "", "locations": [], "primary_site": "",
+                    "public": False, "revision": 1, "invitations": []}
+    organisations.append(organisation)
+    return organisation
+
 
 
 
