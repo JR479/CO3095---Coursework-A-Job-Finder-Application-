@@ -1,3 +1,7 @@
+"""BLACK-BOX TEST: EQUIVALENCE PARTITIONING for US01 register_job_seeker.
+Technique: equivalence partitioning. One test per class of valid and
+invalid input, with only one input made invalid at a time."""
+
 import unittest
 from unittest import mock
 
