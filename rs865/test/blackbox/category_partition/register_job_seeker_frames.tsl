@@ -1,0 +1,66 @@
+
+Test Case 1  		<single>
+   Name :  Padded with spaces
+
+
+Test Case 2  		<error>
+   Name :  Blank
+
+
+Test Case 3  		<single>
+   Email :  Mixed case new address
+
+
+Test Case 4  		<error>
+   Email :  Malformed
+
+
+Test Case 5  		<error>
+   Email :  Already registered
+
+
+Test Case 6  		<error>
+   Password length :  Under 8
+
+
+Test Case 7  		<error>
+   Password characters :  Missing a type
+
+
+Test Case 8  		<error>
+   Password email name :  Inside the password
+
+
+Test Case 9  		<error>
+   Password blocked list :  On the list
+
+
+Test Case 10 		<error>
+   Confirmation :  Different
+
+
+Test Case 11 		<error>
+   Saving :  Fails
+
+
+Test Case 12 		(Key = 1.1.1.1.1.1.1.1.)
+   Name                  :  Normal
+   Email                 :  Lowercase new address
+   Password length       :  Exactly 8
+   Password characters   :  Capital, small and number
+   Password email name   :  Not inside the password
+   Password blocked list :  Not on the list
+   Confirmation          :  Same as password
+   Saving                :  Works
+
+
+Test Case 13 		(Key = 1.1.2.1.1.1.1.1.)
+   Name                  :  Normal
+   Email                 :  Lowercase new address
+   Password length       :  Longer than 8
+   Password characters   :  Capital, small and number
+   Password email name   :  Not inside the password
+   Password blocked list :  Not on the list
+   Confirmation          :  Same as password
+   Saving                :  Works
+
