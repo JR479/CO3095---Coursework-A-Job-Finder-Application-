@@ -1,34 +1,5 @@
 """Section 4: Employers and Vacancy Management"""
 
-def _find_organisation(organisations, name):
-    #Finds the organisation with the name that its searching for
-    for organisation in organisations:
-        if organisation["name"].lower() == name.strip().lower():
-            return organisation
-    return None
-
-def _find_invitation(organisations, code):
-    for organisation in organisations:
-        for invitation in organisation.get("invitations", []):
-            if invitation["code"] == code.strip():
-                return [organisation, invitation]
-    return None
-
-def _join_or_create(organisations, organisation_name, found):
-#Takes the invitation and then returns the organisation that sent it, or creates a new one
-    if found is not None:
-        found[1]["used"] = True
-        return found[0]
-    organisation = {"id": next_id(organisations, "O"),
-                    "name": organisation_name.strip(), "website": "",
-                    "description": "", "locations": [], "primary_site": "",
-                    "public": False, "revision": 1, "invitations": []}
-    organisations.append(organisation)
-    return organisation
-
-
-
-
 def register_recruiter(name: str, email: str, password: str,
                        organisation_name: str, invitation_code: str,
                        accounts: list, organisations: list,
@@ -37,7 +8,6 @@ def register_recruiter(name: str, email: str, password: str,
     join an existing one by invitation so that I can manage its
     vacancies.
     """
-    raise NotImplementedError
 
 
 def save_company_profile(organisation: dict, changes: dict,
