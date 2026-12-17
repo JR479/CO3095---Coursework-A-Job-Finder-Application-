@@ -1,4 +1,9 @@
 """Section 4: Employers and Vacancy Management"""
+
+from jobfinder import (find_account, is_strong_password, is_valid_email,
+                       next_id, save_record)
+
+
 def _find_organisation(organisations, name):
     #Finds the organisation with the name that its searching for
     for organisation in organisations:
@@ -25,6 +30,13 @@ def _join_or_create(organisations, organisation_name, found):
     organisations.append(organisation)
     return organisation
 
+def _undo_join_or_create(organisations, organisation, found):
+    """Reverse _join_or_create after a failed save."""
+    if found is not None:
+        found[1]["used"] = False
+    else:
+        organisations.remove(organisation)
+
 
 
 def register_recruiter(name: str, email: str, password: str,
@@ -35,7 +47,51 @@ def register_recruiter(name: str, email: str, password: str,
     join an existing one by invitation so that I can manage its
     vacancies.
     """
-    raise NotImplementedError
+    joining = invitation_code.strip() != ""
+    # 1.
+    if name.strip() == "" or password == "":
+        return "Error: your name and a password are needed"
+    # 2.
+    if not is_valid_email(email):
+        return "Error: that does not look like an email address"
+    # 3.
+    if find_account(accounts, email) is not None:
+        return "Error: an account with that email already exists"
+    # 4.
+    if not is_strong_password(password):
+        return ("Error: the password needs 8 characters with a capital, "
+                "a small letter and a number")
+    # 5.
+    if not joining and organisation_name.strip() == "":
+        return "Error: enter the name of your organisation"
+    # 6.
+    if (not joining and _find_organisation(organisations,
+                                           organisation_name) is not None):
+        return ("Error: that organisation is already registered. Ask a "
+                "colleague for an invitation code to join it")
+    found = _find_invitation(organisations, invitation_code)
+    # 7.
+    if joining and (found is None or found[1]["used"]
+                    or found[1]["expires"] < today):
+        return "Error: that invitation code is not valid or has expired"
+    # 8.
+    if joining and found[1]["email"].lower() != email.strip().lower():
+        return "Error: that invitation was sent to a different email"
+    organisation = _join_or_create(organisations, organisation_name, found)
+    account = {"id": next_id(accounts, "U"), "name": name.strip(),
+               "email": email.strip().lower(), "password": password,
+               "role": "recruiter", "organisation_id": organisation["id"],
+               "verified": True, "disabled": False, "failed_attempts": 0,
+               "locked_until": ""}
+    accounts.append(account)
+    # 9.
+    if not (save_record("accounts", account)
+            and save_record("organisations", organisation)):
+        accounts.remove(account)
+        _undo_join_or_create(organisations, organisation, found)
+        return "Error: the registration could not be saved"
+    return ("Recruiter account created for " + account["email"] + " at "
+            + organisation["name"])
 
 
 def save_company_profile(organisation: dict, changes: dict,
