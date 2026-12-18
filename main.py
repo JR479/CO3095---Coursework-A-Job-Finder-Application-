@@ -333,13 +333,23 @@ def register_seeker():
         records("profiles").append(accounts.new_profile(account))
 
 
+def sign_in():
+    """US02"""
+    email = ask("Email: ")
+    password = ask("Password: ")
+    print(accounts.sign_in(email, password, records("accounts"), session,
+                           now()))
+
+
 def accounts_menu():
-    """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
     print("\n--- Accounts and profiles ---")
     print("1. Register as a job seeker")
+    print("2. Sign in")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_seeker()
+    elif choice == "2":
+        sign_in()
 # ---------------------------------------------------------------------
 # Section 2: search and discovery (US10 to US18)
 # ---------------------------------------------------------------------
