@@ -1,5 +1,24 @@
 """Section 1: Job Seeker Accounts and Profiles"""
 
+from jobfinder import (MIN_PASSWORD_LENGTH, add_minutes, find_account,
+                       has_required_characters, is_valid_email, next_id,
+                       save_record)
+
+MAX_FAILED_ATTEMPTS = 3      # wrong passwords allowed before a lockout
+LOCKOUT_MINUTES = 15
+
+# Passwords that are too easy to guess (checked in lower case).
+COMMON_PASSWORDS = ["password1", "password123", "qwerty123", "letmein1",
+                    "welcome1", "abc12345", "iloveyou1"]
+
+def new_profile(account):
+    """Return an empty profile for a newly registered job seeker."""
+    return {"id": account["id"], "email": account["email"],
+            "name": account["name"], "phone": "", "postcode": "",
+            "headline": "", "revision": 1, "jobs": [],
+            "qualifications": [], "skills": [], "cv": {},
+            "preferences": {}}
+
 
 def register_job_seeker(name: str, email: str, password: str,
                         confirm_password: str, accounts: list,
@@ -8,7 +27,43 @@ def register_job_seeker(name: str, email: str, password: str,
     specific feedback on invalid details so that I can complete
     registration.
     """
-    raise NotImplementedError
+    # 1.
+    if name.strip() == "":
+        return "Error: please enter your name"
+    # 2.
+    if not is_valid_email(email):
+        return "Error: that does not look like an email address"
+    # 3.
+    if find_account(accounts, email) is not None:
+        return "Error: an account with that email already exists"
+    # 4.
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return ("Error: the password needs at least "
+                + str(MIN_PASSWORD_LENGTH) + " characters")
+    # 5.
+    if not has_required_characters(password):
+        return ("Error: the password needs a capital letter, a small "
+                "letter and a number")
+    username = email.split("@")[0].lower()
+    # 6.
+    if username in password.lower():
+        return "Error: the password must not contain your email name"
+    # 7.
+    if password.lower() in blocked_passwords:
+        return "Error: that password is too common, choose another"
+    # 8.
+    if password != confirm_password:
+        return "Error: the two passwords do not match"
+    account = {"id": next_id(accounts, "U"), "name": name.strip(),
+               "email": email.lower(), "password": password,
+               "role": "seeker", "verified": True, "disabled": False,
+               "failed_attempts": 0, "locked_until": ""}
+    accounts.append(account)
+    # 9.
+    if not save_record("accounts", account):
+        accounts.remove(account)
+        return "Error: the account could not be saved, please try again"
+    return "Account created for " + account["email"]
 
 
 def sign_in(email: str, password: str, accounts: list, session: dict,
@@ -16,7 +71,44 @@ def sign_in(email: str, password: str, accounts: list, session: dict,
     """US02: As a returning user, I want to sign in and recover access
     after a temporary lockout so that I can get back to my account.
     """
-    raise NotImplementedError
+    account = find_account(accounts, email)
+    # 1.
+    if account is None:
+        return "Error: there is no account with that email"
+    # 2.
+    if account["disabled"]:
+        return "Error: this account has been disabled"
+    # 3.
+    if account["locked_until"] != "" and now < account["locked_until"]:
+        return ("Error: too many wrong passwords, try again after "
+                + account["locked_until"])
+    # 4. the lockout time has passed, so start counting again
+    if account["locked_until"] != "":
+        account["locked_until"] = ""
+        account["failed_attempts"] = 0
+    # 5.
+    if password != account["password"]:
+        account["failed_attempts"] = account["failed_attempts"] + 1
+        # 6.
+        if account["failed_attempts"] >= MAX_FAILED_ATTEMPTS:
+            account["locked_until"] = add_minutes(now, LOCKOUT_MINUTES)
+            return ("Error: wrong password. The account is locked for "
+                    + str(LOCKOUT_MINUTES) + " minutes")
+        return "Error: wrong password"
+    # 7.
+    if not account["verified"]:
+        return "Error: this email address has not been verified yet"
+    # 8.
+    if account["failed_attempts"] > 0:
+        account["failed_attempts"] = 0
+    # 9.
+    if session.get("email", "") not in ["", account["email"]]:
+        return ("Error: " + session["email"] + " is signed in on this "
+                "computer and must sign out first")
+    session["email"] = account["email"]
+    session["role"] = account["role"]
+    session["pending"] = session.get("pending", {})
+    return "Signed in as " + account["name"]
 
 
 def complete_password_reset(email: str, code: str, new_password: str,

@@ -1,0 +1,45 @@
+# US01 register_job_seeker - category partition specification
+
+# Input name
+Name:
+  Normal.
+  Padded with spaces.        [single]
+  Blank.                     [error]
+
+# Input email
+Email:
+  Lowercase new address.
+  Mixed case new address.    [single]
+  Malformed.                 [error]
+  Already registered.        [error]
+
+# Input password, length
+Password length:
+  Exactly 8.
+  Longer than 8.
+  Under 8.                   [error]
+
+# Input password, character types
+Password characters:
+  Capital, small and number.
+  Missing a type.            [error]
+
+# Input password, email name
+Password email name:
+  Not inside the password.
+  Inside the password.       [error]
+
+# Input password, blocked list
+Password blocked list:
+  Not on the list.
+  On the list.               [error]
+
+# Input confirmation
+Confirmation:
+  Same as password.
+  Different.                 [error]
+
+# Result of saving
+Saving:
+  Works.
+  Fails.                     [error]
