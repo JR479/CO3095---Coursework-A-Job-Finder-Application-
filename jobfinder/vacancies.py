@@ -1,6 +1,6 @@
 """Section 4: Employers and Vacancy Management"""
 
-from jobfinder import (find_account, is_strong_password, is_valid_email,
+from jobfinder import (find_account, has_duplicates, is_strong_password, is_valid_email,
                        next_id, save_record)
 
 
@@ -31,12 +31,24 @@ def _join_or_create(organisations, organisation_name, found):
     return organisation
 
 def _undo_join_or_create(organisations, organisation, found):
-    """Reverse _join_or_create after a failed save."""
+    #Undos Join or create if a save fails
     if found is not None:
         found[1]["used"] = False
     else:
         organisations.remove(organisation)
 
+def _restore(record, backup):
+    #Changes the record back to how it was after the save fails
+    record.clear()
+    record.update(backup)
+
+def _is_valid_url(url):
+    #A check for web addresses
+    if " " in url:
+        return False
+    if not (url.startswith("http://") or url.startswith("https://")):
+        return False
+    return "." in url.split("//")[1]
 
 
 def register_recruiter(name: str, email: str, password: str,
@@ -101,7 +113,51 @@ def save_company_profile(organisation: dict, changes: dict,
     privately and publish it when complete so that seekers see accurate
     employer details.
     """
-    raise NotImplementedError
+    name = changes.get("name", "").strip()
+    website = changes.get("website", "").strip()
+    locations = changes.get("locations", [])
+    primary_site = changes.get("primary_site", "").strip()
+    # 1.
+    if recruiter.get("organisation_id") != organisation["id"]:
+        return "Error: you can only edit your own organisation"
+    # 2.
+    if organisation["revision"] != started_revision:
+        return "Error: the profile was changed after you opened it"
+    # 3.
+    if name == "":
+        return "Error: the organisation needs a name"
+    other = _find_organisation(organisations, name)
+    # 4.
+    if other is not None and other["id"] != organisation["id"]:
+        return "Error: another organisation already uses that name"
+    # 5.
+    if website != "" and not _is_valid_url(website):
+        return "Error: the website should start with http:// or https://"
+    # 6.
+    if has_duplicates(locations):
+        return "Error: the same location has been entered twice"
+    # 7.
+    if primary_site != "" and primary_site not in locations:
+        return "Error: the primary site must be one of the locations"
+    # 8.
+    if publish and (website == "" or primary_site == ""
+                    or changes.get("description", "").strip() == ""):
+        return ("Error: a website, a description and a primary site are "
+                "needed before the profile can be published")
+    backup = dict(organisation)
+    organisation["name"] = name
+    organisation["website"] = website
+    organisation["description"] = changes.get("description", "").strip()
+    organisation["locations"] = locations
+    organisation["primary_site"] = primary_site
+    organisation["public"] = publish
+    organisation["revision"] = organisation["revision"] + 1
+    # 9.
+    if not save_record("organisations", organisation):
+        _restore(organisation, backup)
+        return "Error: the company profile could not be saved"
+    return ("Company profile saved (public: "
+            + str(organisation["public"]) + ")")
 
 
 def save_vacancy_draft(recruiter: dict, draft: dict,
