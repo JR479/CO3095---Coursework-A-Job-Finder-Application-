@@ -371,10 +371,87 @@ def applications_menu():
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
 # ---------------------------------------------------------------------
+def register_recruiter():
+    """US28"""
+    name = ask("Name: ")
+    email = ask("Work email: ")
+    password = ask("Password: ")
+    code = ask("Invitation code (Enter to register a new organisation): ")
+    organisation_name = ""
+    if code == "":
+        organisation_name = ask("Organisation name: ")
+    print(vacancies.register_recruiter(name, email, password,
+                                       organisation_name, code,
+                                       records("accounts"),
+                                       records("organisations"), today()))
+
+
+def invite_colleague():
+    """Make an invitation code so that a colleague can join (US28)."""
+    organisation = my_organisation()
+    invitation = {"code": (organisation["id"] + "-"
+                           + str(random.randint(1000, 9999))),
+                  "email": ask("Colleague's work email: ").lower(),
+                  "expires": add_days(today(), 7), "used": False}
+    organisation["invitations"].append(invitation)
+    print("Invitation code " + invitation["code"] + " can be used by "
+          + invitation["email"] + " until " + invitation["expires"])
+
 
 def vacancies_menu():
     """Section 4: Employers and Vacancy Management (US28 to US36)"""
     print("Not built yet.")
+    print("\n--- Employers and vacancies ---")
+    print("1. Register as a recruiter")
+    print("2. Edit the company profile")
+    print("3. Invite a colleague")
+    choice = ask("Choose an option (Enter to go back): ")
+    if choice == "1":
+        register_recruiter()
+    elif choice not in ["3"]:
+        return
+    elif choice not in ["2", "3"]:
+        return
+    elif not signed_in_as("recruiter"):
+        return
+    elif choice == "2":
+        edit_company_profile()
+    elif choice == "3":
+        invite_colleague()
+
+def my_vacancies():
+    """The vacancies of the signed-in recruiter's organisation."""
+    found = []
+    for vacancy in records("vacancies"):
+        if vacancy["organisation_id"] == my_account()["organisation_id"]:
+            found.append(vacancy)
+    return found
+
+def edit_company_profile():
+    """US29"""
+    organisation = my_organisation()
+    started = organisation["revision"]
+    print("Public: " + str(organisation["public"]))
+    changes = {"name": ask_default("Name", organisation["name"]),
+               "website": ask_default("Website", organisation["website"]),
+               "description": ask_default("Description",
+                                          organisation["description"]),
+               "locations": ask_list("Locations",
+                                     organisation["locations"]),
+               "primary_site": ask_default("Primary site",
+                                           organisation["primary_site"])}
+    publish = ask_yes("Publish the profile to job seekers?")
+    message = vacancies.save_company_profile(
+        organisation, changes, started, my_account(),
+        records("organisations"), publish)
+    print(message)
+    if message.startswith("Company profile saved") and publish:
+        # the adverts show the organisation's name, so keep them in step
+        # once the new details are public
+        for vacancy in my_vacancies():
+            vacancy["organisation"] = organisation["name"]
+
+
 
 
 def main():
@@ -416,3 +493,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
