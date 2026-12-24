@@ -442,6 +442,28 @@ def change_shortlist():
     ))
 
 
+def compare_shortlist():
+    """US20"""
+    show_shortlist()
+    selected = ask_list("Vacancy ids to compare (2 to 4)", [])
+    ids = []
+    for vacancy_id in selected:
+        ids.append(vacancy_id.upper())
+    include_archived = ask_yes("Include archived entries?")
+    message, rows = applications.compare_shortlisted_vacancies(
+        ids, my_shortlist(), records("vacancies"), include_archived)
+    print(message)
+    for row in rows:
+        status = row["status"]
+        if status == "open" and has_passed(row["deadline"]):
+            # US20 is not given today's date, so this is checked here
+            status = "deadline passed"
+        print("  " + row["id"] + "  " + row["title"] + " (" + status + ")")
+        print("      pay: " + row["pay"] + ", work: " + row["arrangement"]
+              + ", requirements: " + row["requirements"] + ", deadline: "
+              + row["deadline"])
+
+
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
     if not signed_in_as("seeker"):
@@ -450,6 +472,7 @@ def applications_menu():
     print("\n--- Shortlisting and applying ---")
     print("1. View my shortlist")
     print("2. Change my shortlist")
+    print("3. Compare shortlisted vacancies")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -457,7 +480,8 @@ def applications_menu():
         show_shortlist()
     elif choice == "2":
         change_shortlist()
-
+    elif choice == "3":
+        compare_shortlist()
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
 # ---------------------------------------------------------------------
