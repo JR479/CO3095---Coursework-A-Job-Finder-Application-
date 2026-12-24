@@ -382,11 +382,81 @@ def search_menu():
 # ---------------------------------------------------------------------
 # Section 3: shortlisting and applying (US19 to US27)
 # ---------------------------------------------------------------------
+def find_entry(shortlist, vacancy_id):
+    """Return the shortlist entry for a vacancy, or None."""
+    for entry in shortlist:
+        if entry["vacancy_id"] == vacancy_id:
+            return entry
+    return None
+
+
+def show_shortlist():
+    """Print the job seeker's shortlist."""
+    lines = []
+    for entry in my_shortlist():
+        line = (entry["vacancy_id"] + "  " + entry["saved"]["title"]
+                + ", priority " + str(entry["priority"]))
+        if entry["archived"]:
+            line = line + ", archived"
+        if entry["applied"]:
+            line = line + ", applied"
+        lines.append(line + "  " + entry["notes"])
+    print_list("My shortlist", lines)
+
+
+def change_shortlist():
+    """US19"""
+    shortlist = my_shortlist()
+    show_shortlist()
+    action = ask("add, prioritise, annotate, archive or restore: ").lower()
+    vacancy_id = ask("Vacancy id: ").upper()
+    vacancy = find_by_id(records("vacancies"), vacancy_id)
+
+    if action == "add" and vacancy is not None and not is_advertised(vacancy):
+        print(NO_VACANCY)
+        return
+
+    if (action == "add" and vacancy is not None
+            and has_passed(vacancy.get("deadline", ""))):
+        print("The deadline for that vacancy has passed.")
+        return
+
+    priority = 3
+    notes = ""
+    entry = find_entry(shortlist, vacancy_id)
+
+    if entry is not None:
+        priority = entry["priority"]
+        notes = entry["notes"]
+
+    if action in ["add", "prioritise"]:
+        priority = ask_number("Priority from 1 (highest) to 5", priority)
+
+    if action in ["add", "annotate"]:
+        notes = ask_default("Notes", notes)
+
+    print(applications.update_shortlist(
+        shortlist, action, vacancy_id,
+        priority, notes, records("vacancies"),
+        applied_ids()
+    ))
+
 
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
-    print("Not built yet.")
+    if not signed_in_as("seeker"):
+        return
 
+    print("\n--- Shortlisting and applying ---")
+    print("1. View my shortlist")
+    print("2. Change my shortlist")
+
+    choice = ask("Choose an option (Enter to go back): ")
+
+    if choice == "1":
+        show_shortlist()
+    elif choice == "2":
+        change_shortlist()
 
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)

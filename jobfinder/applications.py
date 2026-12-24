@@ -1,14 +1,7 @@
 """Section 3: Shortlisting and Applying"""
 
 
-def update_shortlist(shortlist: list, action: str, vacancy_id: str,
-                     priority: int, notes: str, vacancies: list,
-                     applied_ids: list) -> str:
-    """US19: As a job seeker, I want to add, prioritise, annotate,
-    archive and restore shortlisted vacancies so that I can manage the
-    roles I am considering.
-    """
-    raise NotImplementedError
+
 
 
 def compare_shortlisted_vacancies(selected_ids: list, shortlist: list,
@@ -146,11 +139,14 @@ def update_shortlist(shortlist: list, action: str, vacancy_id: str,
     # 2.
     if action == "add" and vacancy["status"] == "closed":
         return "Error: that vacancy is closed"
+
+    if action == "add" and vacancy["status"] != "published":
+        return "Error: that vacancy is not published"
     # 3.
     if action == "add" and existing is not None:
         return "Error: that vacancy is already on your shortlist"
     # 4.
-    if priority < 1 or priority > 5:
+    if type(priority) is not int or priority < 1 or priority > 5:
         return "Error: the priority must be from 1 (highest) to 5"
     # 5.
     if len(notes) > MAX_NOTES_LENGTH:
