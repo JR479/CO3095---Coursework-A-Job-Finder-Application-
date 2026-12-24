@@ -216,7 +216,42 @@ def save_vacancy_draft(recruiter: dict, draft: dict,
     while catching contradictory details early so that I can finish it
     later.
     """
-    raise NotImplementedError
+    existing = find_by_id(vacancies, draft.get("id", ""))
+    start = draft.get("start_date", "")
+    end = draft.get("end_date", "")
+    opens = draft.get("publish_date", "")
+    closes = draft.get("deadline", "")
+    # 1.
+    if not _can_save_draft(recruiter, existing):
+        return "Error: you are not allowed to save this vacancy as a draft"
+    # 2.
+    if draft.get("title", "").strip() == "":
+        return "Error: the vacancy needs a title"
+    # 3.
+    if draft.get("contract_type", "") not in [""] + CONTRACT_TYPES:
+        return "Error: the contract type must be permanent or fixed-term"
+    # 4.
+    if start != "" and end != "" and end < start:
+        return "Error: the contract ends before it starts"
+    # 5.
+    if opens != "" and closes != "" and closes < opens:
+        return "Error: the advert closes before it opens"
+    # 6.
+    if not 0 <= draft.get("weekly_hours", 0) <= MAX_WEEKLY_HOURS:
+        return ("Error: weekly hours must be between 0 and "
+                + str(MAX_WEEKLY_HOURS))
+    # 7.
+    if draft.get("pay_unit", "") not in [""] + PAY_UNITS:
+        return "Error: pay must be per hour, month or year"
+    # 8.
+    if draft.get("pay_max", 0) != 0 and (draft["pay_max"]
+                                         < draft.get("pay_min", 0)):
+        return "Error: the highest pay is less than the lowest pay"
+    # 9.
+    if has_duplicates(_skill_names(draft)):
+        return "Error: the same essential skill has been entered twice"
+    vacancy = _store_draft(vacancies, draft, recruiter)
+    return "Draft " + vacancy["id"] + " saved: " + vacancy["title"]
 
 
 def publish_vacancy(vacancy: dict, recruiter: dict, organisation: dict,
