@@ -75,7 +75,8 @@ CASES = [
 
 # (operator, old text in the code, new text)
 MUTANTS = [
-    ("ROR", 'if account is None:', 'if account is not None:'),
+    ("ROR", '# 1.\n    if account is None:\n        return "Error: there is no',
+     '# 1.\n    if account is not None:\n        return "Error: there is no'),
     ("UOI", 'if account["disabled"]:', 'if not account["disabled"]:'),
     ("ROR", 'now < account["locked_until"]', 'now <= account["locked_until"]'),
     ("ROR", 'now < account["locked_until"]', 'now > account["locked_until"]'),
