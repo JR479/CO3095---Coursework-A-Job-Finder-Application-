@@ -1,11 +1,14 @@
 """Section 1: Job Seeker Accounts and Profiles"""
 
+import random
+
 from jobfinder import (MIN_PASSWORD_LENGTH, add_minutes, find_account,
-                       has_required_characters, is_valid_email, next_id,
-                       save_record)
+                       has_required_characters, is_strong_password,
+                       is_valid_email, next_id, save_record)
 
 MAX_FAILED_ATTEMPTS = 3      # wrong passwords allowed before a lockout
 LOCKOUT_MINUTES = 15
+CODE_MINUTES = 30            # how long a reset or confirmation code lasts
 
 # Passwords that are too easy to guess (checked in lower case).
 COMMON_PASSWORDS = ["password1", "password123", "qwerty123", "letmein1",
@@ -19,6 +22,37 @@ def new_profile(account):
             "qualifications": [], "skills": [], "cv": {},
             "preferences": {}}
 
+def issue_reset_code(email, accounts, reset_codes, now):
+    """Put a new password reset code in the test mailbox.
+
+    The app cannot send real email, so the reset_codes list is the
+    "local test mailbox". Returns the code, or "" if no account has
+    that email address.
+    """
+    account = find_account(accounts, email)
+    if account is None:
+        return ""
+    code = str(random.randint(100000, 999999))
+    reset_codes.append({"id": next_id(reset_codes, "C"), "code": code,
+                        "email": account["email"],
+                        "expires": add_minutes(now, CODE_MINUTES),
+                        "used": False})
+    return code
+
+
+def _find_code(reset_codes, code):
+    """Return the newest reset code record with this code, or None."""
+    found = None
+    for record in reset_codes:
+        if record["code"] == code:
+            found = record
+    return found
+
+
+def _restore(record, backup):
+    """Put a record back to how it was before a failed save."""
+    record.clear()
+    record.update(backup)
 
 def register_job_seeker(name: str, email: str, password: str,
                         confirm_password: str, accounts: list,
@@ -118,7 +152,44 @@ def complete_password_reset(email: str, code: str, new_password: str,
     reset code from the app's local test mailbox so that I can regain
     access.
     """
-    raise NotImplementedError
+    # 1.
+    if len(code) != 6 or not code.isdigit():
+        return "Error: a reset code is 6 digits"
+    record = _find_code(reset_codes, code)
+    # 2.
+    if record is None:
+        return "Error: that reset code is not recognised"
+    account = find_account(accounts, email)
+    # 3.
+    if account is None or record["email"] != account["email"]:
+        return "Error: that reset code was sent to a different account"
+    # 4.
+    if record["used"]:
+        return "Error: that reset code has already been used"
+    # 5.
+    if now > record["expires"]:
+        return "Error: that reset code has expired, ask for a new one"
+    # 6.
+    if not is_strong_password(new_password):
+        return ("Error: the password needs " + str(MIN_PASSWORD_LENGTH)
+                + " characters with a capital, a small letter and a "
+                "number")
+    # 7.
+    if new_password == account["password"]:
+        return "Error: the new password is the same as the old one"
+    # 8.
+    if new_password != confirm_password:
+        return "Error: the two passwords do not match"
+    backup = dict(account)
+    account["password"] = new_password
+    account["failed_attempts"] = 0
+    account["locked_until"] = ""
+    # 9.
+    if not save_record("accounts", account):
+        _restore(account, backup)
+        return "Error: the new password could not be saved"
+    record["used"] = True
+    return "Password changed. You can now sign in"
 
 
 def resolve_sign_out(session: dict, action: str, saved_record: dict) -> str:

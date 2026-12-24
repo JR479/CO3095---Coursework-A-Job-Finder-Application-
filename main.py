@@ -341,15 +341,35 @@ def sign_in():
                            now()))
 
 
+def reset_password():
+    """US03"""
+    email = ask("Email: ")
+    code = accounts.issue_reset_code(email, records("accounts"),
+                                     records("reset_codes"), now())
+    if code == "":
+        print("There is no account with that email.")
+        return
+    print("Test mailbox: the reset code for " + email + " is " + code)
+    code = ask("Reset code: ")
+    password = ask("New password: ")
+    confirm = ask("New password again: ")
+    print(accounts.complete_password_reset(email, code, password, confirm,
+                                           records("accounts"),
+                                           records("reset_codes"), now()))
+
+
 def accounts_menu():
     print("\n--- Accounts and profiles ---")
     print("1. Register as a job seeker")
     print("2. Sign in")
+    print("3. Reset a forgotten password")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_seeker()
     elif choice == "2":
         sign_in()
+    elif choice == "3":
+        reset_password()
 # ---------------------------------------------------------------------
 # Section 2: search and discovery (US10 to US18)
 # ---------------------------------------------------------------------
