@@ -74,12 +74,110 @@ def compare_shortlisted_vacancies(selected_ids: list, shortlist: list,
     return ("Comparing " + str(len(rows)) + " vacancies", rows)
 
 
+def _find_application(applications, user_id, vacancy_id):
+    """Return this user's latest application for the vacancy, or None."""
+    found = None
+    for application in applications:
+        if (application["user_id"] == user_id
+                and application["vacancy_id"] == vacancy_id):
+            found = application
+    return found
+
+
+def _missing_profile_fields(profile):
+    """Return the names of the contact details the profile lacks."""
+    missing = []
+    for field in ["name", "phone", "postcode"]:
+        if str(profile.get(field, "")).strip() == "":
+            missing.append(field)
+    return missing
+
+
+def check_cv_file(cv):
+    """Describe a saved CV for the preview: {} if there is not one."""
+    if not cv:
+        return {}
+
+    path = cv.get("path", "")
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    full_path = os.path.join(project_root, path)
+
+    return {"label": cv.get("label", ""),
+            "path": path,
+            "readable": os.path.isfile(full_path)}
+
+
 def start_application(user: dict, vacancy: dict, profile: dict,
                       applications: list, today: str) -> str:
     """US21: As a job seeker, I want to start a draft using my saved
     profile and CV so that I can apply without re-entering my details.
     """
-    raise NotImplementedError
+    # 1.
+    if not vacancy:
+        return "Error: that vacancy does not exist"
+
+    # 2.
+    if vacancy["status"] != "published":
+        return "Error: that vacancy is not published"
+
+    # 3.
+    if vacancy["publish_date"] > today:
+        return ("Error: applications do not open until "
+                + vacancy["publish_date"])
+
+    # 4.
+    if vacancy.get("deadline", "") != "" and vacancy["deadline"] < today:
+        return "Error: the deadline for this vacancy has passed"
+
+    existing = _find_application(applications, user["id"], vacancy["id"])
+
+    # 5.
+    if existing is not None and existing["status"] == "draft":
+        return "Draft " + existing["id"] + " reopened"
+
+    # 6.
+    if (existing is not None
+            and existing["status"] not in ["withdrawn", "unsuccessful"]):
+        return ("Error: you have already applied (application "
+                + existing["id"] + ")")
+
+    if not profile:
+        return "Error: your profile could not be found"
+
+    draft = {"id": next_id(applications, "A"), "user_id": user["id"],
+             "email": user["email"], "name": profile.get("name", ""),
+             "phone": profile.get("phone", ""),
+             "postcode": profile.get("postcode", ""),
+             "vacancy_id": vacancy["id"], "vacancy_title": vacancy["title"],
+             "organisation_id": vacancy.get("organisation_id", ""),
+             "status": "draft", "cv": dict(profile.get("cv", {})),
+             "cover_letter": "", "warnings": [], "revision": 1,
+             "profile_revision": profile["revision"],
+             "vacancy_revision": vacancy.get("revision", 1),
+             "created": today, "submitted": "", "history": [],
+             "follow_up": "", "request_id": "", "receipt": "",
+             "assessment": {}, "assessment_revision": 0}
+
+    missing = _missing_profile_fields(profile)
+
+    # 7.
+    if len(missing) > 0:
+        draft["warnings"].append("Missing from your profile: "
+                                 + ", ".join(missing))
+
+    # 8.
+    if not check_cv_file(draft["cv"]).get("readable", False):
+        draft["warnings"].append("No CV is available to attach")
+
+    applications.append(draft)
+
+    # 9.
+    if not save_record("applications", draft):
+        applications.remove(draft)
+        return "Error: the draft could not be saved"
+
+    return ("Draft " + draft["id"] + " started with "
+            + str(len(draft["warnings"])) + " warning(s)")
 
 
 def render_cover_letter(application: dict, template_name: str,
@@ -141,8 +239,9 @@ def withdraw_application(application: dict, email: str, reason: str,
 # User story 19 (Commited by JR479
 
 """Section 3: Shortlisting and Applying"""
-from jobfinder import find_by_id, yearly_pay_range
+import os
 
+from jobfinder import find_by_id, yearly_pay_range, next_id, save_record
 MAX_NOTES_LENGTH = 200
 
 
