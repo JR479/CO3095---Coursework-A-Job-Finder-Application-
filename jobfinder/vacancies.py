@@ -1,5 +1,55 @@
 """Section 4: Employers and Vacancy Management"""
 
+from jobfinder import (find_account, has_duplicates, is_strong_password, is_valid_email,
+                       next_id, save_record)
+
+
+def _find_organisation(organisations, name):
+    #Finds the organisation with the name that its searching for
+    for organisation in organisations:
+        if organisation["name"].lower() == name.strip().lower():
+            return organisation
+    return None
+
+def _find_invitation(organisations, code):
+    for organisation in organisations:
+        for invitation in organisation.get("invitations", []):
+            if invitation["code"] == code.strip():
+                return [organisation, invitation]
+    return None
+
+def _join_or_create(organisations, organisation_name, found):
+#Takes the invitation and then returns the organisation that sent it, or creates a new one
+    if found is not None:
+        found[1]["used"] = True
+        return found[0]
+    organisation = {"id": next_id(organisations, "O"),
+                    "name": organisation_name.strip(), "website": "",
+                    "description": "", "locations": [], "primary_site": "",
+                    "public": False, "revision": 1, "invitations": []}
+    organisations.append(organisation)
+    return organisation
+
+def _undo_join_or_create(organisations, organisation, found):
+    #Undos Join or create if a save fails
+    if found is not None:
+        found[1]["used"] = False
+    else:
+        organisations.remove(organisation)
+
+def _restore(record, backup):
+    #Changes the record back to how it was after the save fails
+    record.clear()
+    record.update(backup)
+
+def _is_valid_url(url):
+    #A check for web addresses
+    if " " in url:
+        return False
+    if not (url.startswith("http://") or url.startswith("https://")):
+        return False
+    return "." in url.split("//")[1]
+
 
 def register_recruiter(name: str, email: str, password: str,
                        organisation_name: str, invitation_code: str,
@@ -9,7 +59,51 @@ def register_recruiter(name: str, email: str, password: str,
     join an existing one by invitation so that I can manage its
     vacancies.
     """
-    raise NotImplementedError
+    joining = invitation_code.strip() != ""
+    # 1.
+    if name.strip() == "" or password == "":
+        return "Error: your name and a password are needed"
+    # 2.
+    if not is_valid_email(email):
+        return "Error: that does not look like an email address"
+    # 3.
+    if find_account(accounts, email) is not None:
+        return "Error: an account with that email already exists"
+    # 4.
+    if not is_strong_password(password):
+        return ("Error: the password needs 8 characters with a capital, "
+                "a small letter and a number")
+    # 5.
+    if not joining and organisation_name.strip() == "":
+        return "Error: enter the name of your organisation"
+    # 6.
+    if (not joining and _find_organisation(organisations,
+                                           organisation_name) is not None):
+        return ("Error: that organisation is already registered. Ask a "
+                "colleague for an invitation code to join it")
+    found = _find_invitation(organisations, invitation_code)
+    # 7.
+    if joining and (found is None or found[1]["used"]
+                    or found[1]["expires"] < today):
+        return "Error: that invitation code is not valid or has expired"
+    # 8.
+    if joining and found[1]["email"].lower() != email.strip().lower():
+        return "Error: that invitation was sent to a different email"
+    organisation = _join_or_create(organisations, organisation_name, found)
+    account = {"id": next_id(accounts, "U"), "name": name.strip(),
+               "email": email.strip().lower(), "password": password,
+               "role": "recruiter", "organisation_id": organisation["id"],
+               "verified": True, "disabled": False, "failed_attempts": 0,
+               "locked_until": ""}
+    accounts.append(account)
+    # 9.
+    if not (save_record("accounts", account)
+            and save_record("organisations", organisation)):
+        accounts.remove(account)
+        _undo_join_or_create(organisations, organisation, found)
+        return "Error: the registration could not be saved"
+    return ("Recruiter account created for " + account["email"] + " at "
+            + organisation["name"])
 
 
 def save_company_profile(organisation: dict, changes: dict,
@@ -19,7 +113,51 @@ def save_company_profile(organisation: dict, changes: dict,
     privately and publish it when complete so that seekers see accurate
     employer details.
     """
-    raise NotImplementedError
+    name = changes.get("name", "").strip()
+    website = changes.get("website", "").strip()
+    locations = changes.get("locations", [])
+    primary_site = changes.get("primary_site", "").strip()
+    # 1.
+    if recruiter.get("organisation_id") != organisation["id"]:
+        return "Error: you can only edit your own organisation"
+    # 2.
+    if organisation["revision"] != started_revision:
+        return "Error: the profile was changed after you opened it"
+    # 3.
+    if name == "":
+        return "Error: the organisation needs a name"
+    other = _find_organisation(organisations, name)
+    # 4.
+    if other is not None and other["id"] != organisation["id"]:
+        return "Error: another organisation already uses that name"
+    # 5.
+    if website != "" and not _is_valid_url(website):
+        return "Error: the website should start with http:// or https://"
+    # 6.
+    if has_duplicates(locations):
+        return "Error: the same location has been entered twice"
+    # 7.
+    if primary_site != "" and primary_site not in locations:
+        return "Error: the primary site must be one of the locations"
+    # 8.
+    if publish and (website == "" or primary_site == ""
+                    or changes.get("description", "").strip() == ""):
+        return ("Error: a website, a description and a primary site are "
+                "needed before the profile can be published")
+    backup = dict(organisation)
+    organisation["name"] = name
+    organisation["website"] = website
+    organisation["description"] = changes.get("description", "").strip()
+    organisation["locations"] = locations
+    organisation["primary_site"] = primary_site
+    organisation["public"] = publish
+    organisation["revision"] = organisation["revision"] + 1
+    # 9.
+    if not save_record("organisations", organisation):
+        _restore(organisation, backup)
+        return "Error: the company profile could not be saved"
+    return ("Company profile saved (public: "
+            + str(organisation["public"]) + ")")
 
 
 def save_vacancy_draft(recruiter: dict, draft: dict,

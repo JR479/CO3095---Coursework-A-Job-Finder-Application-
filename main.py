@@ -318,11 +318,58 @@ def set_app_time():
 # Section 1: accounts and profiles (US01 to US09)
 # ---------------------------------------------------------------------
 
+def register_seeker():
+    """US01"""
+    name = ask("Name: ")
+    email = ask("Email: ")
+    password = ask("Password: ")
+    confirm = ask("Password again: ")
+    message = accounts.register_job_seeker(name, email, password, confirm,
+                                           records("accounts"),
+                                           accounts.COMMON_PASSWORDS)
+    print(message)
+    if message.startswith("Account created"):
+        account = find_account(records("accounts"), email)
+        records("profiles").append(accounts.new_profile(account))
+
+
+def sign_in():
+    """US02"""
+    email = ask("Email: ")
+    password = ask("Password: ")
+    print(accounts.sign_in(email, password, records("accounts"), session,
+                           now()))
+
+
+def reset_password():
+    """US03"""
+    email = ask("Email: ")
+    code = accounts.issue_reset_code(email, records("accounts"),
+                                     records("reset_codes"), now())
+    if code == "":
+        print("There is no account with that email.")
+        return
+    print("Test mailbox: the reset code for " + email + " is " + code)
+    code = ask("Reset code: ")
+    password = ask("New password: ")
+    confirm = ask("New password again: ")
+    print(accounts.complete_password_reset(email, code, password, confirm,
+                                           records("accounts"),
+                                           records("reset_codes"), now()))
+
+
 def accounts_menu():
-    """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
-    print("Not built yet.")
-
-
+    print("\n--- Accounts and profiles ---")
+    print("1. Register as a job seeker")
+    print("2. Sign in")
+    print("3. Reset a forgotten password")
+    choice = ask("Choose an option (Enter to go back): ")
+    if choice == "1":
+        register_seeker()
+    elif choice == "2":
+        sign_in()
+    elif choice == "3":
+        reset_password()
 # ---------------------------------------------------------------------
 # Section 2: search and discovery (US10 to US18)
 # ---------------------------------------------------------------------
@@ -335,19 +382,190 @@ def search_menu():
 # ---------------------------------------------------------------------
 # Section 3: shortlisting and applying (US19 to US27)
 # ---------------------------------------------------------------------
+def find_entry(shortlist, vacancy_id):
+    """Return the shortlist entry for a vacancy, or None."""
+    for entry in shortlist:
+        if entry["vacancy_id"] == vacancy_id:
+            return entry
+    return None
+
+
+def show_shortlist():
+    """Print the job seeker's shortlist."""
+    lines = []
+    for entry in my_shortlist():
+        line = (entry["vacancy_id"] + "  " + entry["saved"]["title"]
+                + ", priority " + str(entry["priority"]))
+        if entry["archived"]:
+            line = line + ", archived"
+        if entry["applied"]:
+            line = line + ", applied"
+        lines.append(line + "  " + entry["notes"])
+    print_list("My shortlist", lines)
+
+
+def change_shortlist():
+    """US19"""
+    shortlist = my_shortlist()
+    show_shortlist()
+    action = ask("add, prioritise, annotate, archive or restore: ").lower()
+    vacancy_id = ask("Vacancy id: ").upper()
+    vacancy = find_by_id(records("vacancies"), vacancy_id)
+
+    if action == "add" and vacancy is not None and not is_advertised(vacancy):
+        print(NO_VACANCY)
+        return
+
+    if (action == "add" and vacancy is not None
+            and has_passed(vacancy.get("deadline", ""))):
+        print("The deadline for that vacancy has passed.")
+        return
+
+    priority = 3
+    notes = ""
+    entry = find_entry(shortlist, vacancy_id)
+
+    if entry is not None:
+        priority = entry["priority"]
+        notes = entry["notes"]
+
+    if action in ["add", "prioritise"]:
+        priority = ask_number("Priority from 1 (highest) to 5", priority)
+
+    if action in ["add", "annotate"]:
+        notes = ask_default("Notes", notes)
+
+    print(applications.update_shortlist(
+        shortlist, action, vacancy_id,
+        priority, notes, records("vacancies"),
+        applied_ids()
+    ))
+
+
+def compare_shortlist():
+    """US20"""
+    show_shortlist()
+    selected = ask_list("Vacancy ids to compare (2 to 4)", [])
+    ids = []
+    for vacancy_id in selected:
+        ids.append(vacancy_id.upper())
+    include_archived = ask_yes("Include archived entries?")
+    message, rows = applications.compare_shortlisted_vacancies(
+        ids, my_shortlist(), records("vacancies"), include_archived)
+    print(message)
+    for row in rows:
+        status = row["status"]
+        if status == "open" and has_passed(row["deadline"]):
+            # US20 is not given today's date, so this is checked here
+            status = "deadline passed"
+        print("  " + row["id"] + "  " + row["title"] + " (" + status + ")")
+        print("      pay: " + row["pay"] + ", work: " + row["arrangement"]
+              + ", requirements: " + row["requirements"] + ", deadline: "
+              + row["deadline"])
+
 
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
-    print("Not built yet.")
+    if not signed_in_as("seeker"):
+        return
 
+    print("\n--- Shortlisting and applying ---")
+    print("1. View my shortlist")
+    print("2. Change my shortlist")
+    print("3. Compare shortlisted vacancies")
 
+    choice = ask("Choose an option (Enter to go back): ")
+
+    if choice == "1":
+        show_shortlist()
+    elif choice == "2":
+        change_shortlist()
+    elif choice == "3":
+        compare_shortlist()
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
 # ---------------------------------------------------------------------
+def register_recruiter():
+    """US28"""
+    name = ask("Name: ")
+    email = ask("Work email: ")
+    password = ask("Password: ")
+    code = ask("Invitation code (Enter to register a new organisation): ")
+    organisation_name = ""
+    if code == "":
+        organisation_name = ask("Organisation name: ")
+    print(vacancies.register_recruiter(name, email, password,
+                                       organisation_name, code,
+                                       records("accounts"),
+                                       records("organisations"), today()))
+
+
+def invite_colleague():
+    """Make an invitation code so that a colleague can join (US28)."""
+    organisation = my_organisation()
+    invitation = {"code": (organisation["id"] + "-"
+                           + str(random.randint(1000, 9999))),
+                  "email": ask("Colleague's work email: ").lower(),
+                  "expires": add_days(today(), 7), "used": False}
+    organisation["invitations"].append(invitation)
+    print("Invitation code " + invitation["code"] + " can be used by "
+          + invitation["email"] + " until " + invitation["expires"])
+
 
 def vacancies_menu():
     """Section 4: Employers and Vacancy Management (US28 to US36)"""
     print("Not built yet.")
+    print("\n--- Employers and vacancies ---")
+    print("1. Register as a recruiter")
+    print("2. Edit the company profile")
+    print("3. Invite a colleague")
+    choice = ask("Choose an option (Enter to go back): ")
+    if choice == "1":
+        register_recruiter()
+    elif choice not in ["3"]:
+        return
+    elif choice not in ["2", "3"]:
+        return
+    elif not signed_in_as("recruiter"):
+        return
+    elif choice == "2":
+        edit_company_profile()
+    elif choice == "3":
+        invite_colleague()
+
+def my_vacancies():
+    """The vacancies of the signed-in recruiter's organisation."""
+    found = []
+    for vacancy in records("vacancies"):
+        if vacancy["organisation_id"] == my_account()["organisation_id"]:
+            found.append(vacancy)
+    return found
+
+def edit_company_profile():
+    """US29"""
+    organisation = my_organisation()
+    started = organisation["revision"]
+    print("Public: " + str(organisation["public"]))
+    changes = {"name": ask_default("Name", organisation["name"]),
+               "website": ask_default("Website", organisation["website"]),
+               "description": ask_default("Description",
+                                          organisation["description"]),
+               "locations": ask_list("Locations",
+                                     organisation["locations"]),
+               "primary_site": ask_default("Primary site",
+                                           organisation["primary_site"])}
+    publish = ask_yes("Publish the profile to job seekers?")
+    message = vacancies.save_company_profile(
+        organisation, changes, started, my_account(),
+        records("organisations"), publish)
+    print(message)
+    if message.startswith("Company profile saved") and publish:
+        # the adverts show the organisation's name, so keep them in step
+        # once the new details are public
+        for vacancy in my_vacancies():
+            vacancy["organisation"] = organisation["name"]
+
+
 
 
 def main():
@@ -389,3 +607,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

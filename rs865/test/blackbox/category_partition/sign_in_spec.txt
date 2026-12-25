@@ -1,0 +1,38 @@
+# US02 sign_in - category partition specification
+
+# Input email
+Email:
+  Registered address.             [property Known]
+  Unknown address.                [error]
+
+# State of the account
+Account:
+  Enabled.
+  Disabled.                       [error]
+
+Verification:
+  Verified.
+  Not verified.                   [single]
+
+# Lock state
+Lock:
+  Not locked.
+  Locked, time not over.          [error]
+  Lock time over.                 [property WasLocked]
+
+# Wrong passwords before this attempt (cleared if the lock is over)
+Earlier wrong passwords:
+  None.                           [if !WasLocked]
+  One.                            [if !WasLocked]
+  Two.                            [if !WasLocked]
+
+# Input password
+Password:
+  Correct.                        [property RightPassword]
+  Wrong.
+
+# Who is signed in (only matters when the password is right)
+Signed in on this computer:
+  Nobody.                         [if RightPassword]
+  Same user.                      [if RightPassword]
+  Another user.                   [if RightPassword] [single]
