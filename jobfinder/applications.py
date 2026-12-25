@@ -4,14 +4,74 @@
 
 
 
+def _details(entry, vacancies):
+    """Return the live vacancy, or the saved copy if it was removed."""
+    vacancy = find_by_id(vacancies, entry["vacancy_id"])
+    if vacancy is None:
+        return entry["saved"]
+    return vacancy
+
+
 def compare_shortlisted_vacancies(selected_ids: list, shortlist: list,
                                   vacancies: list,
                                   include_archived: bool) -> tuple:
     """US20: As a job seeker, I want to compare selected shortlisted
     vacancies by pay, work arrangement and requirements so that I can
     choose where to apply.
+
+    Returns (message, rows) with one row (a dictionary) per vacancy.
     """
-    raise NotImplementedError
+    # 1.
+    if len(selected_ids) < 2:
+        return ("Error: choose at least two vacancies to compare", [])
+    # 2.
+    if len(selected_ids) > 4:
+        return ("Error: no more than four vacancies can be compared", [])
+    rows = []
+    seen = []
+    for vacancy_id in selected_ids:
+        # 3.
+        if vacancy_id in seen:
+            return ("Error: " + vacancy_id + " was chosen twice", [])
+        seen.append(vacancy_id)
+        entry = _find_entry(shortlist, vacancy_id)
+        # 4.
+        if entry is None:
+            return ("Error: " + vacancy_id + " is not on your shortlist",
+                    [])
+        # 5.
+        if entry["archived"] and not include_archived:
+            return ("Error: " + vacancy_id + " is archived. Choose to "
+                    "include archived entries to compare it", [])
+        details = _details(entry, vacancies)
+        row = {"id": vacancy_id, "title": details.get("title", ""),
+               "arrangement": details.get("arrangement", ""),
+               "status": "open"}
+        # 6.
+        if find_by_id(vacancies, vacancy_id) is None:
+            row["status"] = "REMOVED"
+        elif details.get("status") == "closed":
+            row["status"] = "CLOSED"
+        pay = yearly_pay_range(details)
+        # 7.
+        if pay is None:
+            row["pay"] = "cannot be compared"
+        else:
+            row["pay"] = f"£{pay[0]:,.0f} to £{pay[1]:,.0f} a year"
+        requirements = (len(details.get("essential_skills", []))
+                        + len(details.get("essential_qualifications", [])))
+        # 8.
+        if requirements == 0:
+            row["requirements"] = "none listed"
+        else:
+            row["requirements"] = str(requirements) + " essential"
+        # 9.
+        if details.get("deadline", "") == "":
+            row["deadline"] = "no deadline given"
+        else:
+            row["deadline"] = details["deadline"]
+        rows.append(row)
+    return ("Comparing " + str(len(rows)) + " vacancies", rows)
 
 
 def start_application(user: dict, vacancy: dict, profile: dict,
@@ -81,7 +141,7 @@ def withdraw_application(application: dict, email: str, reason: str,
 # User story 19 (Commited by JR479
 
 """Section 3: Shortlisting and Applying"""
-from jobfinder import find_by_id
+from jobfinder import find_by_id, yearly_pay_range
 
 MAX_NOTES_LENGTH = 200
 
