@@ -464,6 +464,24 @@ def compare_shortlist():
               + row["deadline"])
 
 
+def show_applications():
+    """Print the job seeker's applications."""
+    lines = []
+    for application in my_applications():
+        lines.append(application["id"] + "  " + application["vacancy_title"]
+                     + " (" + application["vacancy_id"] + "), "
+                     + application["status"] + ", follow-up: "
+                     + (application["follow_up"] or "none"))
+    print_list("My applications", lines)
+
+
+def start_application():
+    """US21"""
+    print(applications.start_application(my_account(), choose_vacancy(),
+                                         my_profile(),
+                                         records("applications"), today()))
+
+
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
     if not signed_in_as("seeker"):
@@ -473,6 +491,8 @@ def applications_menu():
     print("1. View my shortlist")
     print("2. Change my shortlist")
     print("3. Compare shortlisted vacancies")
+    print("4. View my applications")
+    print("5. Start or reopen an application")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -482,6 +502,10 @@ def applications_menu():
         change_shortlist()
     elif choice == "3":
         compare_shortlist()
+    elif choice == "4":
+        show_applications()
+    elif choice == "5":
+        start_application()
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
 # ---------------------------------------------------------------------
