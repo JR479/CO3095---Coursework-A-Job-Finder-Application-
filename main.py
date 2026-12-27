@@ -551,6 +551,23 @@ def refresh_draft():
     ))
 
 
+def preview_application(draft):
+    """US24: Show the application and flag anything that needs fixing."""
+    vacancy = vacancy_of(draft) if draft else {}
+    cv_details = {}
+    if draft and draft.get("status") == "draft":
+        cv_details = applications.preview_cv_details(draft.get("cv"))
+
+    preview, blocking, warnings = applications.prepare_application_preview(
+        draft, my_profile(), vacancy, cv_details, today()
+    )
+    if preview:
+        print("\n" + preview)
+    print_list("Must be fixed before you can submit", blocking)
+    print_list("Warnings", warnings)
+    return blocking
+
+
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
     if not signed_in_as("seeker"):
@@ -564,6 +581,7 @@ def applications_menu():
     print("5. Start or reopen an application")
     print("6. Write a cover letter from a template")
     print("7. Refresh a draft with newer details")
+    print("8. Preview an application")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -581,6 +599,8 @@ def applications_menu():
         write_cover_letter()
     elif choice == "7":
         refresh_draft()
+    elif choice == "8":
+        preview_application(choose_application(my_applications()))
 
 
 # ---------------------------------------------------------------------
