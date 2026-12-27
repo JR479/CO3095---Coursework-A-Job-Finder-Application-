@@ -187,8 +187,59 @@ def render_cover_letter(application: dict, template_name: str,
     a template so that I can reuse its structure while tailoring it to
     a vacancy.
     """
-    raise NotImplementedError
 
+    # Only draft applications can be edited
+    if application["status"] != "draft":
+        return "Error: only a draft application can be changed"
+
+    # Check that the selected template exists
+    if template_name not in templates:
+        return "Error: there is no template called '" + template_name + "'"
+
+    template = templates[template_name]
+
+    if template.strip() == "":
+        return "Error: that template is empty"
+
+    # Find the placeholders that need to be filled in
+    names = _find_placeholders(template)
+
+    if names is None:
+        return "Error: the template has a mistake in its {placeholders}"
+
+    letter = template
+
+    for name in names:
+        value = str(values.get(name, "")).strip()
+
+        # Make sure the placeholder is one we support
+        if name not in REQUIRED_FIELDS + OPTIONAL_FIELDS:
+            return ("Error: the template uses {" + name
+                    + "}, which is not supported")
+
+        # Required information cannot be left blank
+        if value == "" and name in REQUIRED_FIELDS:
+            return "Error: a value is needed for {" + name + "}"
+
+        # Remove the line if optional information was not provided
+        if value == "":
+            letter = _drop_lines_with(letter, "{" + name + "}")
+        else:
+            # Replace the placeholder with the user's information
+            letter = value.join(letter.split("{" + name + "}"))
+
+    if len(letter) > MAX_LETTER_LENGTH:
+        return ("Error: the letter is longer than "
+                + str(MAX_LETTER_LENGTH) + " characters")
+
+    # Keep the original letter if the user does not want to replace it
+    if application["cover_letter"] != "" and not confirm_replace:
+        return "Your existing cover letter was kept"
+
+    application["cover_letter"] = letter
+    application["revision"] = application["revision"] + 1
+
+    return "Cover letter written (" + str(len(letter)) + " characters)"
 
 def refresh_application_draft(draft: dict, started_revision: int,
                               profile: dict, vacancy: dict, choices: dict,
