@@ -367,13 +367,77 @@ def refresh_application_draft(draft: dict, started_revision: int,
     return ("Draft refreshed. " + "; ".join(notes)).rstrip()
 
 
+def preview_cv_details(cv):
+    """Check that the attached CV can be opened and isn't empty."""
+    details = check_cv_file(cv)
+    if not details or not details["readable"]:
+        return details
+
+    # The app may be launched from outside the project folder.
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(root, details["path"])
+    try:
+        # Reading one byte works for both text and binary files.
+        with open(path, "rb") as cv_file:
+            details["readable"] = bool(cv_file.read(1))
+    except OSError:
+        details["readable"] = False
+    return details
+
+
+def _preview_text(draft, vacancy, cv_details):
+    """Show the contact details saved in the draft, including any edits."""
+    title = vacancy.get("title") or draft.get("vacancy_title") or "Unknown vacancy"
+    cv_label = "none attached"
+    if cv_details:
+        cv_label = cv_details.get("label") or "attached CV"
+
+    lines = ["Application for: " + title,
+             "Name: " + (draft.get("name") or ""),
+             "Email: " + (draft.get("email") or ""),
+             "Phone: " + (draft.get("phone") or ""),
+             "CV: " + cv_label,
+             "Cover letter:",
+             draft.get("cover_letter") or "(none)"]
+    return "\n".join(lines)
+
+
 def prepare_application_preview(draft: dict, profile: dict, vacancy: dict,
                                 cv_details: dict, today: str) -> tuple:
-    """US24: As a job seeker, I want to preview what the employer will
-    receive and distinguish blocking issues from warnings so that I can
-    fix my application.
-    """
-    raise NotImplementedError
+    """US24: Return the preview, blocking issues and warnings separately."""
+    if not draft:
+        return "", ["There is no draft to preview"], []
+    if draft.get("status", "draft") != "draft":
+        return "", ["Only draft applications can be previewed"], []
+
+    blocking = []
+    warnings = []
+    vacancy = vacancy or {}
+    contact_fields = ("name", "email", "phone")
+    if any(not (draft.get(field) or "").strip() for field in contact_fields):
+        blocking.append("Your name, email and phone number are needed")
+
+    if vacancy and vacancy.get("cv_required", True) and not cv_details:
+        blocking.append("This vacancy needs a CV")
+    if cv_details and not cv_details.get("readable"):
+        blocking.append("Your CV file cannot be opened")
+
+    # An optional letter can be left out without stopping submission.
+    if vacancy and not (draft.get("cover_letter") or "").strip():
+        if vacancy.get("cover_letter_required", False):
+            blocking.append("This vacancy needs a cover letter")
+        else:
+            warnings.append("No cover letter (it is optional)")
+
+    if profile and profile.get("revision", 0) > draft.get("profile_revision", 0):
+        warnings.append("Your profile has changed since the draft was made")
+    if vacancy and vacancy.get("revision", 1) != draft.get("vacancy_revision", 1):
+        warnings.append("The vacancy has changed since the draft was made")
+
+    if not _is_open(vacancy, today):
+        blocking.append("The vacancy is not taking applications")
+
+    return _preview_text(draft, vacancy, cv_details), blocking, warnings
 
 
 def submit_application(draft: dict, email: str, request: dict,
