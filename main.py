@@ -513,6 +513,44 @@ def write_cover_letter():
 
     print(application["cover_letter"])
 
+
+def refresh_draft():
+    """US23: Ask which parts of the application to refresh."""
+    draft = choose_application(my_applications())
+    if not draft:
+        print(NO_APPLICATION)
+        return
+    if draft["status"] != "draft":
+        print("Only draft applications can be refreshed.")
+        return
+
+    profile = my_profile()
+    if not profile:
+        print("Error: your profile could not be found")
+        return
+
+    started_revision = draft["revision"]
+    choices = {}
+    for item in applications.changed_draft_fields(draft, profile):
+        prompt = "Your " + item + " has changed. Update it or keep the draft version?"
+        choices[item] = ask_choice(prompt, ["update", "keep"])
+
+    # Another session may have saved the draft while we were answering.
+    saved = load_data()
+    if not saved:
+        print("Error: the saved draft could not be checked")
+        return
+    data.update(saved)
+    current = find_by_id(my_applications(), draft["id"])
+    if not current:
+        print(NO_APPLICATION)
+        return
+
+    print(applications.refresh_application_draft(
+        current, started_revision, my_profile(), vacancy_of(current), choices, today()
+    ))
+
+
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
     if not signed_in_as("seeker"):
@@ -525,6 +563,7 @@ def applications_menu():
     print("4. View my applications")
     print("5. Start or reopen an application")
     print("6. Write a cover letter from a template")
+    print("7. Refresh a draft with newer details")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -539,7 +578,11 @@ def applications_menu():
     elif choice == "5":
         start_application()
     elif choice == "6":
-      write_cover_letter()
+        write_cover_letter()
+    elif choice == "7":
+        refresh_draft()
+
+
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
 # ---------------------------------------------------------------------
