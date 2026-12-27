@@ -180,6 +180,57 @@ def start_application(user: dict, vacancy: dict, profile: dict,
             + str(len(draft["warnings"])) + " warning(s)")
 
 
+MAX_LETTER_LENGTH = 2000
+REQUIRED_FIELDS = ["name", "job_title", "company"]
+OPTIONAL_FIELDS = ["skill", "referee"]
+# Cover letter templates. A word in {braces} is replaced by a value.
+# A line with an optional word is left out if no value is given for it.
+COVER_LETTER_TEMPLATES = {
+    "standard": ("Dear {company} recruitment team,\n"
+                 "I would like to apply for the {job_title} role.\n"
+                 "My strongest skill for this job is {skill}.\n"
+                 "{referee} suggested that I apply.\n"
+                 "I look forward to hearing from you.\n"
+                 "Yours faithfully,\n"
+                 "{name}"),
+    "short": ("Dear {company},\n"
+              "Please accept my application for {job_title}.\n"
+              "Kind regards,\n"
+              "{name}"),
+}
+
+
+def _find_placeholders(template):
+    """Return the names inside {braces}, or None if the braces are wrong."""
+    names = []
+    name = None         # None means we are not inside a placeholder
+    for character in template:
+        if character == "{":
+            if name is not None:
+                return None
+            name = ""
+        elif character == "}":
+            if name is None or name == "":
+                return None
+            if name not in names:
+                names.append(name)
+            name = None
+        elif name is not None:
+            name = name + character
+    if name is not None:
+        return None
+    return names
+
+
+def _drop_lines_with(text, marker):
+    """Remove every line of the text that contains the marker."""
+    kept = []
+    for line in text.split("\n"):
+        if marker not in line:
+            kept.append(line)
+    return "\n".join(kept)
+
+
 def render_cover_letter(application: dict, template_name: str,
                         templates: dict, values: dict,
                         confirm_replace: bool) -> str:
