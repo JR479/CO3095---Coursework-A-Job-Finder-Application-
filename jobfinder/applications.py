@@ -292,14 +292,79 @@ def render_cover_letter(application: dict, template_name: str,
 
     return "Cover letter written (" + str(len(letter)) + " characters)"
 
+
+def _is_open(vacancy, today):
+    """A vacancy stays open until the end of its deadline date."""
+    if vacancy.get("status") != "published":
+        return False
+    if vacancy.get("publish_date", "") > today:
+        return False
+    deadline = vacancy.get("deadline", "")
+    return not deadline or deadline >= today
+
+
+def changed_draft_fields(draft, profile):
+    """The profile and CV can change independently."""
+    changed = []
+    if profile["revision"] != draft["profile_revision"]:
+        changed.append("profile")
+    if profile.get("cv", {}).get("version", 0) != draft.get("cv", {}).get("version", 0):
+        changed.append("cv")
+    return changed
+
+
 def refresh_application_draft(draft: dict, started_revision: int,
                               profile: dict, vacancy: dict, choices: dict,
                               today: str) -> str:
-    """US23: As a job seeker, I want to control how an existing draft
-    incorporates newer profile, CV and vacancy details so that I can
-    preserve my edits.
-    """
-    raise NotImplementedError
+    """US23: Refresh a draft while keeping the edits the applicant wants."""
+    if not draft:
+        return "Error: that draft does not exist"
+    if draft["status"] != "draft":
+        return "Error: this application has already been submitted"
+    if draft["revision"] != started_revision:
+        return "Error: the draft was changed after you opened it"
+    if not profile:
+        return "Error: your profile could not be found"
+
+    # Work on a copy so a failed save leaves the original draft alone.
+    updated = draft.copy()
+    notes = []
+    for item in changed_draft_fields(draft, profile):
+        choice = choices.get(item)
+        if choice not in ("update", "keep"):
+            return "Error: choose update or keep for your " + item
+        notes.append(item + ": " + choice)
+        if choice == "keep":
+            continue
+
+        if item == "profile":
+            for field in ("name", "email", "phone", "postcode"):
+                updated[field] = profile.get(field, draft.get(field, ""))
+            updated["profile_revision"] = profile["revision"]
+        else:
+            updated["cv"] = dict(profile.get("cv", {}))
+
+    # Keep the applicant's letter even if the employer changes the job title.
+    if not vacancy:
+        notes.append("the vacancy has been removed, so it cannot be submitted")
+    else:
+        if vacancy.get("revision", 1) != draft["vacancy_revision"]:
+            notes.append("the vacancy has changed, so check its details")
+        updated["vacancy_revision"] = vacancy.get("revision", 1)
+        updated["vacancy_title"] = vacancy.get("title", draft["vacancy_title"])
+
+    updated["can_submit"] = _is_open(vacancy, today)
+    if vacancy.get("deadline") and vacancy["deadline"] < today:
+        notes.append("the deadline has passed, so it cannot be submitted")
+    elif vacancy and not updated["can_submit"]:
+        notes.append("the vacancy is not open for applications")
+
+    updated["revision"] += 1
+    if not save_record("applications", updated):
+        return "Error: the refreshed draft could not be saved"
+
+    draft.update(updated)
+    return ("Draft refreshed. " + "; ".join(notes)).rstrip()
 
 
 def prepare_application_preview(draft: dict, profile: dict, vacancy: dict,
