@@ -481,6 +481,37 @@ def start_application():
                                          my_profile(),
                                          records("applications"), today()))
 
+def write_cover_letter():
+    """US22: Allow a job seeker to write a personalised cover letter."""
+    application = choose_application(my_applications())
+
+    if not application:
+        print(NO_APPLICATION)
+        return
+
+    templates = applications.COVER_LETTER_TEMPLATES
+    template_name = ask("Template (" + ", ".join(templates) + "): ")
+
+    # Use saved details and ask for any additional information
+    values = {
+        "name": my_profile()["name"],
+        "job_title": application["vacancy_title"],
+        "company": vacancy_of(application).get("organisation", ""),
+        "skill": ask("Your strongest skill for this job (optional): "),
+        "referee": ask("Who suggested you apply (optional): ")
+    }
+
+    # Ask before replacing an existing cover letter
+    confirm = True
+
+    if application["cover_letter"] != "":
+        confirm = ask_yes("Replace the cover letter you already have?")
+
+    print(applications.render_cover_letter(
+        application, template_name, templates, values, confirm
+    ))
+
+    print(application["cover_letter"])
 
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
@@ -493,6 +524,7 @@ def applications_menu():
     print("3. Compare shortlisted vacancies")
     print("4. View my applications")
     print("5. Start or reopen an application")
+    print("6. Write a cover letter from a template")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -506,6 +538,8 @@ def applications_menu():
         show_applications()
     elif choice == "5":
         start_application()
+    elif choice == "6":
+      write_cover_letter()
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
 # ---------------------------------------------------------------------
