@@ -358,11 +358,81 @@ def reset_password():
                                            records("reset_codes"), now()))
 
 
+def sign_out():
+    """US04"""
+    action = ""
+    saved_record = {}
+    if session["email"] != "" and session["pending"]:
+        print("You have unsaved changes: "
+              + str(session["pending"]["changes"]))
+        action = ask("Type save, discard or cancel: ").lower()
+        saved_record = my_profile()
+    print(accounts.resolve_sign_out(session, action, saved_record))
+    if session["email"] == "":
+        # the next person to sign in should not get these results or
+        # be asked for a code that was sent for someone else
+        results.clear()
+        pending_code.clear()
+
+
+def show_profile():
+    """Print the signed-in job seeker's profile."""
+    profile = my_profile()
+    print("\n" + profile["name"] + " (" + profile["email"] + ")")
+    print("Phone: " + profile["phone"] + "   Postcode: "
+          + profile["postcode"])
+    print("Headline: " + profile["headline"])
+    jobs = []
+    for job in profile["jobs"]:
+        jobs.append(job["id"] + "  " + job["title"] + " at "
+                    + job["employer"] + ", " + job["start_date"] + " to "
+                    + (job["end_date"] or "now"))
+    print_list("Jobs", jobs)
+    qualifications = []
+    for item in profile["qualifications"]:
+        qualifications.append(item["id"] + "  " + item["title"] + " ("
+                              + item["type"] + ", " + item["status"]
+                              + ") awarded: "
+                              + (item["award_date"] or "-") + " expires: "
+                              + (item["expiry_date"] or "-"))
+    print_list("Qualifications", qualifications)
+    skills = []
+    for skill in profile["skills"]:
+        skills.append(skill["id"] + "  " + skill["name"] + " level "
+                      + str(skill["level"]) + ", evidence: "
+                      + str(len(skill["evidence"])) + " record(s)")
+    print_list("Skills", skills)
+    print("CV: " + profile["cv"].get("label", "none"))
+
+
+def edit_headline():
+    """Change the headline. It can be left unsaved to show US04."""
+    profile = my_profile()
+    # Start from a headline that was typed earlier but not saved yet.
+    unsaved = session["pending"].get("changes", {})
+    headline = ask_default("Headline",
+                           unsaved.get("headline", profile["headline"]))
+    if ask_yes("Save it now?"):
+        profile["headline"] = headline
+        profile["revision"] = profile["revision"] + 1
+        session["pending"] = {}
+        print("Headline saved.")
+    else:
+        session["pending"] = {"collection": "profiles",
+                              "changes": {"headline": headline},
+                              "revision": profile["revision"]}
+        print("Not saved yet. You will be asked about it when you sign out.")
+
+
 def accounts_menu():
+    """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
     print("\n--- Accounts and profiles ---")
     print("1. Register as a job seeker")
     print("2. Sign in")
     print("3. Reset a forgotten password")
+    print("4. Sign out")
+    print("5. View my profile")
+    print("6. Change my headline")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_seeker()
@@ -370,6 +440,18 @@ def accounts_menu():
         sign_in()
     elif choice == "3":
         reset_password()
+    elif choice == "4":
+        sign_out()
+    elif choice not in ["5", "6"]:
+        return
+    elif not signed_in_as("seeker"):
+        return
+    elif choice == "5":
+        show_profile()
+    elif choice == "6":
+        edit_headline()
+
+
 # ---------------------------------------------------------------------
 # Section 2: search and discovery (US10 to US18)
 # ---------------------------------------------------------------------
@@ -611,6 +693,11 @@ def main():
         choice = input("Choose an option: ").strip()
 
         if choice == "0":
+            if session["pending"]:
+                # unsaved changes are asked about before leaving (US04)
+                sign_out()
+                if session["pending"]:
+                    continue
             save()
             print("Goodbye.")
             break

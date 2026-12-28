@@ -1,0 +1,71 @@
+
+Test Case 1  		<error>
+   Session :  Nobody signed in
+
+
+Test Case 2  		<single>
+   Unsaved work :  None
+
+
+Test Case 3  		<error>
+   Action :  Not one of the three
+
+
+Test Case 4  		<error>
+   Stored record :  No longer exists
+
+
+Test Case 5  		<error>
+   Unsaved changes :  No fields
+
+
+Test Case 6  		<error>
+   Unsaved changes :  A blank value
+
+
+Test Case 7  		<error>
+   Record revision :  Changed since editing began
+
+
+Test Case 8  		<error>
+   Saving to the file :  Fails
+
+
+Test Case 9  		(Key = 2.2.1.1.1.1.1.)
+   Session            :  Signed in
+   Unsaved work       :  Some
+   Action             :  Save
+   Stored record      :  Exists
+   Unsaved changes    :  One field
+   Record revision    :  Same as when editing began
+   Saving to the file :  Works
+
+
+Test Case 10 		(Key = 2.2.1.1.2.1.1.)
+   Session            :  Signed in
+   Unsaved work       :  Some
+   Action             :  Save
+   Stored record      :  Exists
+   Unsaved changes    :  Several fields
+   Record revision    :  Same as when editing began
+   Saving to the file :  Works
+
+
+Test Case 11 		(Key = 2.2.2.0.0.0.0.)
+   Session            :  Signed in
+   Unsaved work       :  Some
+   Action             :  Discard
+   Stored record      :  <n/a>
+   Unsaved changes    :  <n/a>
+   Record revision    :  <n/a>
+   Saving to the file :  <n/a>
+
+
+Test Case 12 		(Key = 2.2.3.0.0.0.0.)
+   Session            :  Signed in
+   Unsaved work       :  Some
+   Action             :  Cancel
+   Stored record      :  <n/a>
+   Unsaved changes    :  <n/a>
+   Record revision    :  <n/a>
+   Saving to the file :  <n/a>
