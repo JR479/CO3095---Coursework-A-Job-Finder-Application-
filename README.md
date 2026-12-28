@@ -21,27 +21,39 @@ A text-based job finder application written in Python
 
 ## How to uncompress the zip and import project:
 
-Copy the .zip file.
+1. Extract the ZIP to a folder you can write to. Right-click the ZIP and choose **Extract Here** in the Charles Wilson labs or **Extract All** on Windows.
+2. In PyCharm, choose **File > Open**. Open the folder that contains `main.py`, `jobfinder` and this README.
+3. Select Python 3.12 or 3.13. If PyCharm asks for an interpreter, you can create a local virtual environment.
 
-Right-click the zip and choose Extract All (Extract Here on the lab computers). Extract it to a folder you can write to.
-Start PyCharm.
-
-Choose File > Open, select the extracted project folder, and click OK.
-
-If PyCharm says that no Python interpreter is configured, click the link in that message and add a new local interpreter. A new virtual environment inside the project folder is fine.
+Python already includes everything needed to run the app and its unit tests. Coverage needs a separate install.
 
 ## How to run the application:
 
-Right-click `main.py` and choose Run 'main'. The menus appear in the Run window at the bottom. Type the number of an option and press Enter.
+Python code does not have to be compiled first.
 
-It can also be started from the Terminal tab:
+Right-click `main.py` and choose **Run 'main'**. To run it from a terminal instead, open the folder containing `main.py` and enter the command below. Use `python` in place of `python3` if that's how you normally start Python.
 
     python3 main.py
 
-Sample accounts (the password for all of them is `Leicester1`):
-- sam@example.com and priya@example.com are job seekers
-- rita@example.com and omar@example.com are recruiters
+Type a menu number and press Enter. All four sample accounts use the password `Leicester1`.
 
-The sample data is set up for 14 December 2026, so the application uses that as today's date. Option 5 on the main menu changes the date or switches to the real date. The fixed time does not move on by itself, so an account that is locked for 15 minutes after three wrong passwords stays locked until option 5 is used to set a later time.
+| Role | Email addresses |
+| --- | --- |
+| Job seeker | `sam@example.com`, `priya@example.com` |
+| Recruiter | `rita@example.com`, `omar@example.com` |
 
-Everything is saved to `jobfinder/data.json`. To go back to the sample data, extract that file from the zip again.
+### Why the date stays the same
+
+The sample clock starts on 14 December 2026. Three wrong passwords lock the account for 15 minutes on that clock. Waiting 15 minutes in real time won't unlock it. To move time forward or switch to real time, choose **5** on the main menu. Option **3** in Accounts lets you reset the password.
+
+### Restore the sample data
+
+Run one copy of Job Finder at a time. The app reads and saves changes in `jobfinder/data.json`. To start again, close the app and extract just that file from the ZIP. This will replace your saved changes.
+
+## Run the search tests
+
+In PyCharm, right-click a test file or folder and choose **Run 'Python tests in ...'**. For the terminal commands below, start in the folder containing `main.py`.
+
+### One test file
+
+    python3 -m unittest ag709/test/blackbox/equivalence_partitioning/test_us10_ep.py

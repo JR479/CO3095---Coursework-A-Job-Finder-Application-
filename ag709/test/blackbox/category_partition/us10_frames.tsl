@@ -1,0 +1,60 @@
+
+Test Case 1  		<single>
+   Status :  draft
+
+
+Test Case 2  		<single>
+   Status :  closed
+
+
+Test Case 3  		<single>
+   Publish date :  after today
+
+
+Test Case 4  		<single>
+   Deadline :  before today
+
+
+Test Case 5  		<single>
+   Applied :  yes
+
+
+Test Case 6  		(Key = 3.2.1.0.2.)
+   Status       :  published
+   Publish date :  today or earlier
+   Deadline     :  blank or unreadable
+   Advert age   :  <n/a>
+   Applied      :  no
+
+
+Test Case 7  		(Key = 3.2.3.0.2.)
+   Status       :  published
+   Publish date :  today or earlier
+   Deadline     :  today
+   Advert age   :  <n/a>
+   Applied      :  no
+
+
+Test Case 8  		(Key = 3.2.4.0.2.)
+   Status       :  published
+   Publish date :  today or earlier
+   Deadline     :  1 to 7 days away
+   Advert age   :  <n/a>
+   Applied      :  no
+
+
+Test Case 9  		(Key = 3.2.5.1.2.)
+   Status       :  published
+   Publish date :  today or earlier
+   Deadline     :  more than 7 days away
+   Advert age   :  3 days or less
+   Applied      :  no
+
+
+Test Case 10 		(Key = 3.2.5.2.2.)
+   Status       :  published
+   Publish date :  today or earlier
+   Deadline     :  more than 7 days away
+   Advert age   :  more than 3 days
+   Applied      :  no
+
