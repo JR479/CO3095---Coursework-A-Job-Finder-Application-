@@ -3,6 +3,92 @@ from jobfinder import days_between, to_date
 
 CLOSING_SOON_DAYS = 7
 NEW_LISTING_DAYS = 3
+MAX_QUERY_LENGTH = 100
+SEARCH_FIELDS = ["title", "organisation", "location", "description"]
+PUNCTUATION = ".,;:!?()'\""
+
+
+def _clean_words(text):
+    """Put words in lower case and trim punctuation at either end."""
+    words = []
+    for word in text.lower().split():
+        word = word.strip(PUNCTUATION)
+        if word != "":
+            words.append(word)
+    return words
+
+
+def _split_query(query):
+    """Split the search into words, quoted phrases and words to leave out.
+
+    For example, python "data analyst" -senior looks for both python
+    and the phrase "data analyst". Jobs that mention senior drop out.
+    """
+    words = []
+    phrases = []
+    excluded = []
+    parts = query.split('"')
+    for index in range(len(parts)):
+        if index % 2 == 1:
+            # Quoted text is in parts[1], parts[3] and so on.
+            phrase = " ".join(_clean_words(parts[index]))
+            if phrase != "":
+                phrases.append(phrase)
+        else:
+            for token in parts[index].split():
+                if token.startswith("-"):
+                    excluded.append(token[1:].strip(PUNCTUATION).lower())
+                else:
+                    words = words + _clean_words(token)
+    return words, phrases, excluded
+
+
+def _find_conflict(words, phrases, excluded):
+    """Find the first word the search both asks for and rules out."""
+    required = words
+    for phrase in phrases:
+        required = required + phrase.split()
+    for term in excluded:
+        if term in required:
+            return term
+    return ""
+
+
+def _searchable_text(vacancy):
+    """Keep a phrase within one field of the advert.
+
+    Suppose the job title ends in "data" and the employer is called
+    "Analyst Ltd". Without a full stop between the fields,
+    a search for "data analyst" would match by mistake.
+    """
+    parts = []
+    for field in SEARCH_FIELDS:
+        # Leave missing details blank so a search for "none" skips them.
+        words = _clean_words(str(vacancy.get(field) or ""))
+        if len(words) > 0:
+            parts.append(" ".join(words))
+    return " . ".join(parts)
+
+
+def _contains(text, term):
+    """Match whole words so "art" can't match the end of "part"."""
+    return " " + term + " " in " " + text + " "
+
+
+def _first_found(terms, text):
+    """Return the first term that appears in the text, or ""."""
+    for term in terms:
+        if _contains(text, term):
+            return term
+    return ""
+
+
+def _first_missing(terms, text):
+    """Return the first term that does not appear in the text, or ""."""
+    for term in terms:
+        if not _contains(text, term):
+            return term
+    return ""
 
 
 def group_open_vacancies(vacancies: list, applied_ids: list,
@@ -62,8 +148,45 @@ def group_open_vacancies(vacancies: list, applied_ids: list,
 def match_vacancy_keywords(query: str, vacancy: dict) -> str:
     """US11: As a job seeker, I want to search with required words,
     exact phrases and excluded terms so that I can find relevant jobs.
+
+    Example query: python "data analyst" -senior
+    Returns "Match", or a message starting with "No match" or "Error".
     """
-    raise NotImplementedError
+    words, phrases, excluded = _split_query(query)
+    # 1. A search like "..." has no words left to look for.
+    if len(words + phrases + excluded) == 0:
+        return "Error: type at least one word to search for"
+    # 2. Spaces and quotes count towards the 100 characters.
+    if len(query) > MAX_QUERY_LENGTH:
+        return ("Error: the search is longer than "
+                + str(MAX_QUERY_LENGTH) + " characters")
+    # 3. Each opening quote needs a closing quote.
+    if query.count('"') % 2 == 1:
+        return "Error: a quotation mark has not been closed"
+    # 4. A minus sign needs a word after it.
+    if "" in excluded:
+        return "Error: put a word straight after the minus sign"
+    conflict = _find_conflict(words, phrases, excluded)
+    # 5. A search like '"data analyst" -data' contradicts itself.
+    if conflict != "":
+        return "Error: '" + conflict + "' is both required and excluded"
+    text = _searchable_text(vacancy)
+    # 6. An empty advert never matches, even for "-senior".
+    if text == "":
+        return "No match: the vacancy has no text to search"
+    found = _first_found(excluded, text)
+    # 7. For example, -senior rules out a job with senior in the title.
+    if found != "":
+        return "No match: contains the excluded term '" + found + "'"
+    missing = _first_missing(words, text)
+    # 8. Report just the first missing word.
+    if missing != "":
+        return "No match: the word '" + missing + "' was not found"
+    missing = _first_missing(phrases, text)
+    # 9. Quoted words must appear together in the same order.
+    if missing != "":
+        return "No match: the phrase '" + missing + "' was not found"
+    return "Match"
 
 
 def assess_profile_fit(vacancy: dict, profile: dict, today: str) -> tuple:

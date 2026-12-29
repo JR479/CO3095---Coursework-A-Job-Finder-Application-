@@ -1,0 +1,76 @@
+
+Test Case 1  		<error>
+   Query length :  blank
+
+
+Test Case 2  		<error>
+   Query length :  more than 100 characters
+
+
+Test Case 3  		<error>
+   Quotation marks :  one left open
+
+
+Test Case 4  		<error>
+   Excluded term :  minus on its own
+
+
+Test Case 5  		<error>
+   Excluded term :  same as a required word
+
+
+Test Case 6  		<single>
+   Required words :  one not in the vacancy
+
+
+Test Case 7  		<single>  (follows [if])
+   Phrase in vacancy :  words there but not together
+
+
+Test Case 8  		<single>  (follows [if])
+   Excluded word in vacancy :  there
+
+
+Test Case 9  		<single>
+   Vacancy text :  no text at all
+
+
+Test Case 10 		(Key = 3.1.1.1.0.0.1.)
+   Query length             :  1 to 100 characters
+   Quotation marks          :  none
+   Excluded term            :  none
+   Required words           :  all in the vacancy
+   Phrase in vacancy        :  <n/a>
+   Excluded word in vacancy :  <n/a>
+   Vacancy text             :  has text
+
+
+Test Case 11 		(Key = 3.1.2.1.0.1.1.)
+   Query length             :  1 to 100 characters
+   Quotation marks          :  none
+   Excluded term            :  minus with a word
+   Required words           :  all in the vacancy
+   Phrase in vacancy        :  <n/a>
+   Excluded word in vacancy :  not there
+   Vacancy text             :  has text
+
+
+Test Case 12 		(Key = 3.2.1.1.1.0.1.)
+   Query length             :  1 to 100 characters
+   Quotation marks          :  one pair
+   Excluded term            :  none
+   Required words           :  all in the vacancy
+   Phrase in vacancy        :  words together
+   Excluded word in vacancy :  <n/a>
+   Vacancy text             :  has text
+
+
+Test Case 13 		(Key = 3.2.2.1.1.1.1.)
+   Query length             :  1 to 100 characters
+   Quotation marks          :  one pair
+   Excluded term            :  minus with a word
+   Required words           :  all in the vacancy
+   Phrase in vacancy        :  words together
+   Excluded word in vacancy :  not there
+   Vacancy text             :  has text
+

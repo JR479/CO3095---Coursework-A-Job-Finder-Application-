@@ -1,0 +1,42 @@
+# US11 match_vacancy_keywords(query, vacancy)
+# [error] choices make the function return an "Error" message.
+# [single] choices are the different "No match" results.
+
+# Length of the query
+Query length:
+  blank.                        [error]
+  more than 100 characters.     [error]
+  1 to 100 characters.
+
+# Quotation marks in the query
+Quotation marks:
+  none.
+  one pair.                     [property Phrase]
+  one left open.                [error]
+
+# Minus sign in the query
+Excluded term:
+  none.
+  minus with a word.            [property Excluded]
+  minus on its own.             [error]
+  same as a required word.      [error]
+
+# Required words outside quotation marks
+Required words:
+  all in the vacancy.
+  one not in the vacancy.       [single]
+
+# The words inside the quotation marks
+Phrase in vacancy:
+  words together.               [if Phrase]
+  words there but not together. [if Phrase][single]
+
+# The word after the minus sign
+Excluded word in vacancy:
+  not there.                    [if Excluded]
+  there.                        [if Excluded][single]
+
+# Text fields of the vacancy
+Vacancy text:
+  has text.
+  no text at all.               [single]
