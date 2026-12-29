@@ -1,0 +1,36 @@
+# US04 resolve_sign_out - category partition specification
+
+# State of the session
+Session:
+  Nobody signed in.               [error]
+  Signed in.
+
+Unsaved work:
+  None.                           [single]
+  Some.                           [property Unsaved]
+
+# Input action (only asked for when there is unsaved work)
+Action:
+  Save.                           [if Unsaved] [property Saving]
+  Discard.                        [if Unsaved]
+  Cancel.                         [if Unsaved]
+  Not one of the three.           [error]
+
+# The rest only matters when the user chooses save
+Stored record:
+  Exists.                         [if Saving]
+  No longer exists.               [error]
+
+Unsaved changes:
+  One field.                      [if Saving]
+  Several fields.                 [if Saving]
+  No fields.                      [error]
+  A blank value.                  [error]
+
+Record revision:
+  Same as when editing began.     [if Saving]
+  Changed since editing began.    [error]
+
+Saving to the file:
+  Works.                          [if Saving]
+  Fails.                          [error]

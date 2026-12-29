@@ -1,5 +1,4 @@
 """Section 1: Job Seeker Accounts and Profiles"""
-
 import random
 
 from jobfinder import (MIN_PASSWORD_LENGTH, add_minutes, find_account,
@@ -9,10 +8,14 @@ from jobfinder import (MIN_PASSWORD_LENGTH, add_minutes, find_account,
 MAX_FAILED_ATTEMPTS = 3      # wrong passwords allowed before a lockout
 LOCKOUT_MINUTES = 15
 CODE_MINUTES = 30            # how long a reset or confirmation code lasts
-
 # Passwords that are too easy to guess (checked in lower case).
 COMMON_PASSWORDS = ["password1", "password123", "qwerty123", "letmein1",
                     "welcome1", "abc12345", "iloveyou1"]
+
+
+# ---------------------------------------------------------------------
+# Helper functions
+# ---------------------------------------------------------------------
 
 def new_profile(account):
     """Return an empty profile for a newly registered job seeker."""
@@ -21,6 +24,7 @@ def new_profile(account):
             "headline": "", "revision": 1, "jobs": [],
             "qualifications": [], "skills": [], "cv": {},
             "preferences": {}}
+
 
 def issue_reset_code(email, accounts, reset_codes, now):
     """Put a new password reset code in the test mailbox.
@@ -49,10 +53,32 @@ def _find_code(reset_codes, code):
     return found
 
 
+def _end_session(session):
+    """Clear the session so that nobody is signed in."""
+    session["email"] = ""
+    session["role"] = ""
+    session["pending"] = {}
+
+
+def _valid_changes(changes):
+    """True if there is at least one change and none of them is blank."""
+    if len(changes) == 0:
+        return False
+    for field in changes:
+        if str(changes[field]).strip() == "":
+            return False
+    return True
+
+
 def _restore(record, backup):
     """Put a record back to how it was before a failed save."""
     record.clear()
     record.update(backup)
+
+
+# ---------------------------------------------------------------------
+# User stories
+# ---------------------------------------------------------------------
 
 def register_job_seeker(name: str, email: str, password: str,
                         confirm_password: str, accounts: list,
@@ -196,8 +222,47 @@ def resolve_sign_out(session: dict, action: str, saved_record: dict) -> str:
     """US04: As a signed-in user, I want to choose whether to save,
     discard or return to unsaved work when I sign out so that I can
     leave safely.
+
+    Unsaved work is kept in session["pending"] as the changes, the list
+    the record is saved in and the revision the record had when editing
+    began. saved_record is the stored record those changes belong to.
     """
-    raise NotImplementedError
+    # 1.
+    if session.get("email", "") == "":
+        return "You are not signed in"
+    pending = session.get("pending", {})
+    # 2.
+    if not pending:
+        _end_session(session)
+        return "Signed out"
+    # 3.
+    if action not in ["save", "discard", "cancel"]:
+        return "Error: choose save, discard or cancel"
+    # 4.
+    if action == "cancel":
+        return "Sign-out cancelled. Your unsaved changes are still open"
+    # 5.
+    if action == "discard":
+        _end_session(session)
+        return "Signed out. Your unsaved changes were discarded"
+    # 6.
+    if not saved_record:
+        return "Error: the record you were editing no longer exists"
+    # 7.
+    if not _valid_changes(pending["changes"]):
+        return "Error: your unsaved changes include a blank value"
+    # 8.
+    if saved_record["revision"] != pending["revision"]:
+        return "Error: the record was changed after you started editing"
+    backup = dict(saved_record)
+    saved_record.update(pending["changes"])
+    saved_record["revision"] = saved_record["revision"] + 1
+    # 9.
+    if not save_record(pending["collection"], saved_record):
+        _restore(saved_record, backup)
+        return "Error: your changes could not be saved. Still signed in"
+    _end_session(session)
+    return "Your changes were saved and you are signed out"
 
 
 def update_contact_details(profile: dict, new_phone: str, new_postcode: str,
