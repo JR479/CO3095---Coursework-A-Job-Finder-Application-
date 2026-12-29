@@ -400,7 +400,6 @@ def invite_colleague():
 
 def vacancies_menu():
     """Section 4: Employers and Vacancy Management (US28 to US36)"""
-    print("Not built yet.")
     print("\n--- Employers and vacancies ---")
     print("1. Register as a recruiter")
     print("2. Edit the company profile")
@@ -410,8 +409,6 @@ def vacancies_menu():
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_recruiter()
-    elif choice not in ["2", "3"]:
-        return
     elif choice not in ["2", "3", "4", "5"]:
         return
     elif not signed_in_as("recruiter"):
