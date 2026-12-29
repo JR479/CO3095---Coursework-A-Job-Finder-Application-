@@ -388,15 +388,40 @@ def show_open_vacancies():
                   + "]")
 
 
+def keyword_search():
+    """US11. Find open jobs that match the search words."""
+    query = ask('Search, for example python "data analyst" -senior: ')
+    # Check the query even if there are no open vacancies.
+    result = search.match_vacancy_keywords(query, {})
+    if result.startswith("Error"):
+        print(result)
+        # Clear the old results if the query is invalid.
+        remember_results([])
+        return
+    found = []
+    for vacancy in open_vacancies():
+        if search.match_vacancy_keywords(query, vacancy) == "Match":
+            found.append(vacancy)
+            print_vacancy_line(vacancy)
+    if len(found) == 1:
+        print("1 vacancy found.")
+    else:
+        print(str(len(found)) + " vacancies found.")
+    remember_results(found)
+
+
 def search_menu():
     """Section 2: Job Search and Discovery (US10 to US18)"""
     if not signed_in_as("seeker"):
         return
     print("\n--- Search and discovery ---")
     print("1. Open vacancies grouped by urgency")
+    print("2. Search by keywords")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         show_open_vacancies()
+    elif choice == "2":
+        keyword_search()
 
 
 # ---------------------------------------------------------------------

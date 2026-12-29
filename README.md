@@ -57,3 +57,14 @@ In PyCharm, right-click a test file or folder and choose **Run 'Python tests in 
 ### One test file
 
     python3 -m unittest ag709/test/blackbox/equivalence_partitioning/test_us10_ep.py
+
+### One technique
+
+    python3 -m unittest discover -s ag709/test/blackbox/equivalence_partitioning -t .
+
+Change the folder after `-s` to try another technique. Each test file names the tools it uses.
+
+| Folder under `ag709/test` | Techniques |
+| --- | --- |
+| `blackbox` | `equivalence_partitioning`, `boundary_value_analysis`, `category_partition`, `random_testing` |
+| `whitebox` | `statement_testing`, `branch_testing`, `condition_testing`, `loop_testing`, `mutation_testing`, `symbolic_execution`, `concolic_testing` |
