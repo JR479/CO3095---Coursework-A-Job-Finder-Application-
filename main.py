@@ -456,9 +456,29 @@ def accounts_menu():
 # Section 2: search and discovery (US10 to US18)
 # ---------------------------------------------------------------------
 
+def show_open_vacancies():
+    """US10. List open jobs by urgency and show whether you applied."""
+    groups = search.group_open_vacancies(records("vacancies"),
+                                         applied_ids(), today())
+    for name in groups:
+        print("\n" + name.upper())
+        if len(groups[name]) == 0:
+            print("  (none)")
+        for item in groups[name]:
+            print("  " + item["id"] + "  " + item["title"] + ", "
+                  + closes_text(item["deadline"]) + "  [" + item["status"]
+                  + "]")
+
+
 def search_menu():
     """Section 2: Job Search and Discovery (US10 to US18)"""
-    print("Not built yet.")
+    if not signed_in_as("seeker"):
+        return
+    print("\n--- Search and discovery ---")
+    print("1. Open vacancies grouped by urgency")
+    choice = ask("Choose an option (Enter to go back): ")
+    if choice == "1":
+        show_open_vacancies()
 
 
 # ---------------------------------------------------------------------

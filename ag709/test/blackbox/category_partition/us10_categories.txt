@@ -1,0 +1,33 @@
+# US10 group_open_vacancies(vacancies, applied_ids, today)
+# Category partition for ONE vacancy in the list.
+# [single] choices are tested once on their own instead of in every
+# combination. All except "yes" under Applied leave the vacancy out.
+
+# Status of the vacancy
+Status:
+  draft.                  [single]
+  closed.                 [single]
+  published.
+
+# When the advert opens
+Publish date:
+  after today.            [single]
+  today or earlier.
+
+# Deadline compared with today
+Deadline:
+  blank or unreadable.
+  before today.           [single]
+  today.
+  1 to 7 days away.
+  more than 7 days away.  [property Far]
+
+# Only matters when the deadline is far away
+Advert age:
+  3 days or less.         [if Far]
+  more than 3 days.       [if Far]
+
+# Whether the job seeker has applied
+Applied:
+  yes.                    [single]
+  no.
