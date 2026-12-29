@@ -68,3 +68,18 @@ Change the folder after `-s` to try another technique. Each test file names the 
 | --- | --- |
 | `blackbox` | `equivalence_partitioning`, `boundary_value_analysis`, `category_partition`, `random_testing` |
 | `whitebox` | `statement_testing`, `branch_testing`, `condition_testing`, `loop_testing`, `mutation_testing`, `symbolic_execution`, `concolic_testing` |
+
+## Checking coverage
+
+In a Linux lab terminal, run these commands to set up coverage. If your virtual environment is already active, just run the last line.
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python3 -m pip install coverage
+
+For example, these two commands show which branches the equivalence partitioning tests reach.
+
+    coverage run --branch -m unittest discover -s ag709/test/blackbox/equivalence_partitioning -t .
+    coverage report -m
+
+Leave out `--branch` for statement coverage alone. If the shell can't find `coverage`, use `python3 -m coverage` in its place.

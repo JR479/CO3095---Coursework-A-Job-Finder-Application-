@@ -1,5 +1,6 @@
 """Section 2: Job Search and Discovery"""
-from jobfinder import days_between, to_date
+from jobfinder import (EXPIRING_TYPES, add_days, days_between,
+                       months_between, to_date)
 
 CLOSING_SOON_DAYS = 7
 NEW_LISTING_DAYS = 3
@@ -89,6 +90,86 @@ def _first_missing(terms, text):
         if not _contains(text, term):
             return term
     return ""
+
+
+def _find_skill(skills, name):
+    """Return the profile skill with this name, or None."""
+    for skill in skills:
+        if skill["name"].lower() == name.lower():
+            return skill
+    return None
+
+
+def _find_qualification(qualifications, title, today):
+    """Use the newest award that is still valid.
+
+    If none is valid, the latest completed award can tell us why,
+    for example if a licence has expired. Only fall back on a course
+    in progress or a future award if nothing has been awarded yet.
+    """
+    found = None
+    valid = None
+    pending = None
+    for qualification in qualifications:
+        if qualification["title"].lower() != title.lower():
+            continue
+        award = qualification.get("award_date", "")
+        if qualification["status"] != "completed" or award > today:
+            pending = qualification
+            continue
+        if found is None or award > found.get("award_date", ""):
+            found = qualification
+        expiry = qualification.get("expiry_date", "")
+        if not expiry:
+            if qualification.get("type", "") in EXPIRING_TYPES:
+                continue
+        elif expiry < today:
+            continue
+        if valid is None or award > valid.get("award_date", ""):
+            valid = qualification
+    if valid is not None:
+        return valid
+    if found is None:
+        return pending
+    return found
+
+
+def _employment_periods(jobs, today):
+    """List jobs by start date and count experience only up to today.
+
+    The app lets you turn the clock back. Skip jobs that haven't
+    started yet and use today as the end date for jobs still running.
+    """
+    periods = []
+    for job in jobs:
+        if job["start_date"] > today:
+            continue
+        if job.get("end_date", "") == "":
+            end = today
+        else:
+            end = min(job["end_date"], today)
+        periods.append([job["start_date"], end])
+    return sorted(periods)
+
+
+def _total_months(periods):
+    """Add up the full months worked across the merged jobs."""
+    total = 0
+    for period in periods:
+        total = total + _contract_months(period[0], period[1])
+    return total
+
+
+def _contract_months(start, end):
+    """Count complete months including the last day of a job or contract."""
+    if end == "9999-12-31":
+        # Python dates stop at 31 December 9999. The last day adds a
+        # full month only if the contract started on the first.
+        months = months_between(start, end)
+        if to_date(start).day == 1:
+            months = months + 1
+        return months
+    return months_between(start, add_days(end, 1))
 
 
 def group_open_vacancies(vacancies: list, applied_ids: list,
@@ -193,8 +274,77 @@ def assess_profile_fit(vacancy: dict, profile: dict, today: str) -> tuple:
     """US12: As a job seeker, I want to see which essential
     requirements I meet and where my evidence is incomplete so that I
     can judge whether to apply.
+
+    Returns (result, met, not_met, incomplete). The last three lists
+    explain which requirements the applicant meets, where they fall
+    short and what the profile still needs.
     """
-    raise NotImplementedError
+    needed_skills = vacancy.get("essential_skills", [])
+    needed_qualifications = vacancy.get("essential_qualifications", [])
+    needed_months = vacancy.get("min_experience_months", 0)
+    # 1. A job might ask only for experience.
+    if (len(needed_skills + needed_qualifications) == 0
+            and needed_months == 0):
+        return ("no essential criteria", [], [], [])
+    skills = profile.get("skills", [])
+    qualifications = profile.get("qualifications", [])
+    jobs = profile.get("jobs", [])
+    # 2. A profile with contact details alone still counts as empty.
+    if len(skills + qualifications + jobs) == 0:
+        return ("profile empty", [], [], [])
+    met = []
+    not_met = []
+    incomplete = []
+    for needed in needed_skills:
+        skill = _find_skill(skills, needed["name"])
+        # 3. Show which skill is missing from the profile.
+        if skill is None:
+            not_met.append(needed["name"] + ": not on your profile")
+        # 4. Matching the required level is enough.
+        elif skill["level"] < needed["level"]:
+            not_met.append(needed["name"] + ": level "
+                           + str(skill["level"]) + " but level "
+                           + str(needed["level"]) + " is needed")
+        else:
+            met.append(needed["name"] + ": level " + str(skill["level"]))
+    for title in needed_qualifications:
+        qualification = _find_qualification(qualifications, title, today)
+        # 5. Check the title first. The course might still be in progress.
+        if qualification is None:
+            not_met.append(title + ": not on your profile")
+        elif qualification["status"] != "completed":
+            not_met.append(title + ": course still ongoing")
+        elif qualification.get("award_date", "") > today:
+            not_met.append(title + ": not yet awarded")
+        # 6. A qualification is valid on its expiry date.
+        elif (qualification.get("expiry_date")
+              and qualification["expiry_date"] < today):
+            not_met.append(title + ": expired on "
+                           + qualification["expiry_date"])
+        # 7. A missing expiry date matters only for awards that expire.
+        elif (qualification["type"] in EXPIRING_TYPES
+              and not qualification.get("expiry_date")):
+            incomplete.append(title + ": expiry date not recorded")
+        else:
+            met.append(title)
+    # If two jobs overlap, count the shared days once.
+    merged = []
+    for period in _employment_periods(jobs, today):
+        # 8. Two jobs back to back can add up to a full month.
+        if (len(merged) > 0
+                and days_between(merged[-1][1], period[0]) <= 1):
+            merged[-1][1] = max(merged[-1][1], period[1])
+        else:
+            merged.append(period)
+    total_months = _total_months(merged)
+    experience = ("experience: " + str(total_months) + " months ("
+                  + str(needed_months) + " needed)")
+    # 9. A few extra days cannot make up a missing month.
+    if total_months < needed_months:
+        not_met.append(experience)
+    else:
+        met.append(experience)
+    return ("assessed", met, not_met, incomplete)
 
 
 def apply_vacancy_filters(vacancies: list, known_locations: list,

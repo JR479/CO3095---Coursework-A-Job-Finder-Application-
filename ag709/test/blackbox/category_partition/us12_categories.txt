@@ -1,0 +1,36 @@
+# US12 assess_profile_fit(vacancy, profile, today)
+# [single] choices are tested once on their own, with every other
+# category set to its normal choice.
+
+# What the vacancy asks for
+Vacancy requirements:
+  none.                         [single]
+  skill, qualification and experience.
+
+# What is on the profile
+Profile:
+  empty.                        [single]
+  has details.
+
+# The skill the vacancy needs
+Required skill:
+  not on the profile.           [single]
+  level too low.                [single]
+  level high enough.
+
+# The qualification the vacancy needs
+Required qualification:
+  not on the profile.           [single]
+  expired.                      [single]
+  expiry date not recorded.     [single]
+  valid.
+
+# Jobs on the profile
+Employment history:
+  jobs do not overlap.
+  jobs overlap.
+
+# Months worked compared with the minimum
+Total experience:
+  below the minimum.
+  at least the minimum.
