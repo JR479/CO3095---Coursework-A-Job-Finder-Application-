@@ -1,7 +1,9 @@
 """Section 4: Employers and Vacancy Management"""
 
-from jobfinder import (find_account, has_duplicates, is_strong_password, is_valid_email,
+from jobfinder import (CONTRACT_TYPES, PAY_UNITS, find_account, find_by_id, has_duplicates, is_strong_password, is_valid_email,
                        next_id, save_record)
+
+MAX_WEEKLY_HOURS = 48
 
 
 def _find_organisation(organisations, name):
@@ -50,6 +52,54 @@ def _is_valid_url(url):
         return False
     return "." in url.split("//")[1]
 
+def _owns(recruiter, record):
+    #True only if the recruiter works for the organisation in the records.
+    return (recruiter.get("role") == "recruiter"
+            and recruiter.get("organisation_id", "") != ""
+            and recruiter["organisation_id"] == record.get(
+                "organisation_id"))
+
+def _can_save_draft(recruiter, existing):
+    #Checks if the recruiter can save a vacancy as a draft.
+    #A new draft needs only a recruiter account, existing vacancy must belong to recruiter organisation
+    if recruiter.get("role") != "recruiter":
+        return False
+    if existing is None:
+        return True
+    return _owns(recruiter, existing) and existing["status"] == "draft"
+
+def _store_draft(vacancies, draft, recruiter):
+    #Adds new draft vacancy or updates current draft being edited.
+    existing = find_by_id(vacancies, draft.get("id", ""))
+    if existing is not None:
+        existing.update(draft)
+        existing["revision"] = existing["revision"] + 1
+        return existing
+    vacancy = {"id": next_id(vacancies, "V"),
+               "organisation_id": recruiter["organisation_id"],
+               "organisation": "", "recruiter": recruiter["email"],
+               "title": "", "description": "", "location": "",
+               "arrangement": "",
+               "sites": [], "remote_regions": [], "onsite_days": 0,
+               "required_weekdays": [], "contract_type": "",
+               "start_date": "", "end_date": "", "weekly_hours": 0,
+               "paid_weeks": 52, "pay_min": 0, "pay_max": 0,
+               "pay_unit": "", "essential_skills": [],
+               "essential_qualifications": [],
+               "min_experience_months": 0, "cv_required": True,
+               "cover_letter_required": False, "publish_date": "",
+               "deadline": "", "status": "draft", "revision": 1}
+    vacancy.update(draft)
+    vacancy["id"] = next_id(vacancies, "V")
+    vacancies.append(vacancy)
+    return vacancy
+
+def _skill_names(vacancy):
+    #Returns the names of the essential skills needed for the vacancy
+    names = []
+    for skill in vacancy.get("essential_skills", []):
+        names.append(skill["name"])
+    return names
 
 def register_recruiter(name: str, email: str, password: str,
                        organisation_name: str, invitation_code: str,
@@ -166,7 +216,42 @@ def save_vacancy_draft(recruiter: dict, draft: dict,
     while catching contradictory details early so that I can finish it
     later.
     """
-    raise NotImplementedError
+    existing = find_by_id(vacancies, draft.get("id", ""))
+    start = draft.get("start_date", "")
+    end = draft.get("end_date", "")
+    opens = draft.get("publish_date", "")
+    closes = draft.get("deadline", "")
+    # 1.
+    if not _can_save_draft(recruiter, existing):
+        return "Error: you are not allowed to save this vacancy as a draft"
+    # 2.
+    if draft.get("title", "").strip() == "":
+        return "Error: the vacancy needs a title"
+    # 3.
+    if draft.get("contract_type", "") not in [""] + CONTRACT_TYPES:
+        return "Error: the contract type must be permanent or fixed-term"
+    # 4.
+    if start != "" and end != "" and end < start:
+        return "Error: the contract ends before it starts"
+    # 5.
+    if opens != "" and closes != "" and closes < opens:
+        return "Error: the advert closes before it opens"
+    # 6.
+    if not 0 <= draft.get("weekly_hours", 0) <= MAX_WEEKLY_HOURS:
+        return ("Error: weekly hours must be between 0 and "
+                + str(MAX_WEEKLY_HOURS))
+    # 7.
+    if draft.get("pay_unit", "") not in [""] + PAY_UNITS:
+        return "Error: pay must be per hour, month or year"
+    # 8.
+    if draft.get("pay_max", 0) != 0 and (draft["pay_max"]
+                                         < draft.get("pay_min", 0)):
+        return "Error: the highest pay is less than the lowest pay"
+    # 9.
+    if has_duplicates(_skill_names(draft)):
+        return "Error: the same essential skill has been entered twice"
+    vacancy = _store_draft(vacancies, draft, recruiter)
+    return "Draft " + vacancy["id"] + " saved: " + vacancy["title"]
 
 
 def publish_vacancy(vacancy: dict, recruiter: dict, organisation: dict,

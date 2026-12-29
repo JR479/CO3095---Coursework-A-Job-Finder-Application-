@@ -682,17 +682,16 @@ def invite_colleague():
 
 def vacancies_menu():
     """Section 4: Employers and Vacancy Management (US28 to US36)"""
-    print("Not built yet.")
     print("\n--- Employers and vacancies ---")
     print("1. Register as a recruiter")
     print("2. Edit the company profile")
     print("3. Invite a colleague")
+    print("4. View my organisation's vacancies")
+    print("5. Save a vacancy draft")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_recruiter()
-    elif choice not in ["3"]:
-        return
-    elif choice not in ["2", "3"]:
+    elif choice not in ["2", "3", "4", "5"]:
         return
     elif not signed_in_as("recruiter"):
         return
@@ -700,6 +699,11 @@ def vacancies_menu():
         edit_company_profile()
     elif choice == "3":
         invite_colleague()
+    elif choice == "4":
+        show_my_vacancies()
+    elif choice == "5":
+        save_draft()
+
 
 def my_vacancies():
     """The vacancies of the signed-in recruiter's organisation."""
@@ -734,6 +738,106 @@ def edit_company_profile():
             vacancy["organisation"] = organisation["name"]
 
 
+def applications_for(vacancy, statuses):
+    #Counts the current applications to a vacancy with the specified status
+    count = 0
+    for application in records("applications"):
+        if (application["vacancy_id"] == vacancy.get("id")
+                and application["status"] in statuses):
+            count = count + 1
+    return count
+
+def show_my_vacancies():
+    #Shows the organisations current vacancies
+    lines = []
+    active = ["submitted", "under review", "shortlisted", "interview",
+              "offered", "unsuccessful"]
+    for vacancy in my_vacancies():
+        lines.append(vacancy["id"] + "  " + vacancy["title"] + ", "
+                     + vacancy["status"] + ", opens "
+                     + vacancy["publish_date"] + ", "
+                     + closes_text(vacancy["deadline"])
+                     + ", applications: "
+                     + str(applications_for(vacancy, active)))
+    print_list("Vacancies for " + my_organisation()["name"], lines)
+
+def ask_skills(current):
+    #Looks for essential skills typed as "name:level"
+    shown = []
+    for skill in current:
+        shown.append(skill["name"] + ":" + str(skill["level"]))
+    skills = []
+    for item in ask_list("Essential skills as name:level", shown):
+        parts = item.split(":")
+        level = 1
+        if len(parts) == 2 and parts[1].strip().isdigit():
+            level = int(parts[1])
+        skills.append({"name": parts[0].strip(), "level": level})
+    return skills
+
+def save_draft():
+    #Main function for US30
+    vacancy_id = ask("Draft id to change (Enter for a new vacancy): ")
+    old = find_by_id(records("vacancies"), vacancy_id.upper())
+    if old is None:
+        old = {"title": "", "description": "", "arrangement": "",
+               "sites": [], "remote_regions": [], "onsite_days": 0,
+               "required_weekdays": [], "contract_type": "",
+               "start_date": "", "end_date": "", "weekly_hours": 0,
+               "paid_weeks": 52, "pay_min": 0, "pay_max": 0,
+               "pay_unit": "", "essential_skills": [],
+               "essential_qualifications": [], "min_experience_months": 0,
+               "publish_date": "", "deadline": ""}
+    print("Only the title is needed. Press Enter to skip anything else.")
+    draft = {
+        "id": vacancy_id.upper(),
+        "organisation": my_organisation()["name"],
+        "title": ask_default("Title", old["title"]),
+        "description": ask_default("Description", old["description"]),
+        "arrangement": ask_default("Work arrangement ("
+                                   + ", ".join(ARRANGEMENTS) + ")",
+                                   old["arrangement"]).lower(),
+        "sites": ask_list("Offices, main one first", old["sites"]),
+        "remote_regions": ask_list("Regions remote staff must live in",
+                                   old["remote_regions"]),
+        "onsite_days": ask_number("Days a week on site",
+                                  old["onsite_days"]),
+        "required_weekdays": ask_list("Weekdays that must be on site",
+                                      old["required_weekdays"]),
+        "contract_type": ask_default("Contract type ("
+                                     + ", ".join(CONTRACT_TYPES) + ")",
+                                     old["contract_type"]),
+        "start_date": ask_date("Job starts (YYYY-MM-DD)",
+                               old["start_date"]),
+        "end_date": ask_date("Job ends (blank if permanent)",
+                             old["end_date"]),
+        "weekly_hours": ask_number("Hours a week", old["weekly_hours"]),
+        "paid_weeks": ask_number("Paid weeks a year", old["paid_weeks"]),
+        "pay_min": ask_pay("Lowest pay", old["pay_min"]),
+        "pay_max": ask_pay("Highest pay", old["pay_max"]),
+        "pay_unit": ask_default("Pay is per (hour, month or year)",
+                                old["pay_unit"]),
+        "essential_skills": ask_skills(old["essential_skills"]),
+        "essential_qualifications": ask_list(
+            "Essential qualifications", old["essential_qualifications"]),
+        "min_experience_months": ask_number("Months of experience needed",
+                                            old["min_experience_months"]),
+        "cv_required": ask_yes("Is a CV required?"),
+        "cover_letter_required": ask_yes("Is a cover letter required?"),
+        "publish_date": ask_date("Advert opens (blank for straight "
+                                 "away)", old["publish_date"]),
+        "deadline": ask_date("Advert closes (YYYY-MM-DD)",
+                             old["deadline"])}
+    if draft["arrangement"] not in [""] + ARRANGEMENTS:
+        print("'" + draft["arrangement"] + "' is not a work arrangement, "
+              "so it was left as it was.")
+        draft["arrangement"] = old["arrangement"]
+    # the location used for searching is the main office
+    draft["location"] = "Remote"
+    if len(draft["sites"]) > 0:
+        draft["location"] = draft["sites"][0]
+    print(vacancies.save_vacancy_draft(my_account(), draft,
+                                       records("vacancies")))
 
 
 def main():
