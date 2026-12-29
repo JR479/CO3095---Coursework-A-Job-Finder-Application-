@@ -492,6 +492,20 @@ def keyword_search():
     remember_results(found)
 
 
+def profile_fit():
+    """US12. Check one job against the signed-in user's profile."""
+    vacancy = choose_vacancy()
+    if not vacancy or not is_advertised(vacancy):
+        print(NO_VACANCY)
+        return
+    result, met, not_met, incomplete = search.assess_profile_fit(
+        vacancy, my_profile(), today())
+    print("Result: " + result)
+    print_list("Met", met)
+    print_list("Not met", not_met)
+    print_list("Evidence incomplete", incomplete)
+
+
 def search_menu():
     """Section 2: Job Search and Discovery (US10 to US18)"""
     if not signed_in_as("seeker"):
@@ -499,11 +513,14 @@ def search_menu():
     print("\n--- Search and discovery ---")
     print("1. Open vacancies grouped by urgency")
     print("2. Search by keywords")
+    print("3. Check a vacancy against my profile")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         show_open_vacancies()
     elif choice == "2":
         keyword_search()
+    elif choice == "3":
+        profile_fit()
 
 
 # ---------------------------------------------------------------------

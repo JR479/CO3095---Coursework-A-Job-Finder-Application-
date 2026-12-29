@@ -1,0 +1,64 @@
+
+Test Case 1  		<single>
+   Vacancy requirements :  none
+
+
+Test Case 2  		<single>
+   Profile :  empty
+
+
+Test Case 3  		<single>
+   Required skill :  not on the profile
+
+
+Test Case 4  		<single>
+   Required skill :  level too low
+
+
+Test Case 5  		<single>
+   Required qualification :  not on the profile
+
+
+Test Case 6  		<single>
+   Required qualification :  expired
+
+
+Test Case 7  		<single>
+   Required qualification :  expiry date not recorded
+
+
+Test Case 8  		(Key = 2.2.3.4.1.1.)
+   Vacancy requirements   :  skill, qualification and experience
+   Profile                :  has details
+   Required skill         :  level high enough
+   Required qualification :  valid
+   Employment history     :  jobs do not overlap
+   Total experience       :  below the minimum
+
+
+Test Case 9  		(Key = 2.2.3.4.1.2.)
+   Vacancy requirements   :  skill, qualification and experience
+   Profile                :  has details
+   Required skill         :  level high enough
+   Required qualification :  valid
+   Employment history     :  jobs do not overlap
+   Total experience       :  at least the minimum
+
+
+Test Case 10 		(Key = 2.2.3.4.2.1.)
+   Vacancy requirements   :  skill, qualification and experience
+   Profile                :  has details
+   Required skill         :  level high enough
+   Required qualification :  valid
+   Employment history     :  jobs overlap
+   Total experience       :  below the minimum
+
+
+Test Case 11 		(Key = 2.2.3.4.2.2.)
+   Vacancy requirements   :  skill, qualification and experience
+   Profile                :  has details
+   Required skill         :  level high enough
+   Required qualification :  valid
+   Employment history     :  jobs overlap
+   Total experience       :  at least the minimum
+
