@@ -506,6 +506,25 @@ def profile_fit():
     print_list("Evidence incomplete", incomplete)
 
 
+def filter_vacancies():
+    """US13. Filter jobs by place, work arrangement, contract and pay."""
+    print("Press Enter to leave a filter out.")
+    print("Locations: " + ", ".join(known_locations()))
+    location = ask("Location: ")
+    arrangement = ask("Work arrangement (" + ", ".join(ARRANGEMENTS)
+                      + "): ").lower()
+    contract_type = ask("Contract type (" + ", ".join(CONTRACT_TYPES)
+                        + "): ").lower()
+    minimum_salary = ask_number("Minimum salary per year", 0)
+    message, matches = search.apply_vacancy_filters(
+        open_vacancies(), known_locations(), location, arrangement,
+        contract_type, minimum_salary)
+    print(message)
+    for vacancy in matches:
+        print_vacancy_line(vacancy)
+    remember_results(matches)
+
+
 def search_menu():
     """Section 2: Job Search and Discovery (US10 to US18)"""
     if not signed_in_as("seeker"):
@@ -514,6 +533,7 @@ def search_menu():
     print("1. Open vacancies grouped by urgency")
     print("2. Search by keywords")
     print("3. Check a vacancy against my profile")
+    print("4. Filter vacancies")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         show_open_vacancies()
@@ -521,6 +541,8 @@ def search_menu():
         keyword_search()
     elif choice == "3":
         profile_fit()
+    elif choice == "4":
+        filter_vacancies()
 
 
 # ---------------------------------------------------------------------
