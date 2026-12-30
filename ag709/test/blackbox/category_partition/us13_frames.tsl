@@ -1,0 +1,76 @@
+
+Test Case 1  		<error>
+   Location filter :  not a known location
+
+
+Test Case 2  		<single>
+   Arrangement filter :  blank
+
+
+Test Case 3  		<error>
+   Arrangement filter :  something else
+
+
+Test Case 4  		<single>
+   Contract filter :  blank
+
+
+Test Case 5  		<error>
+   Contract filter :  something else
+
+
+Test Case 6  		<error>
+   Minimum salary :  less than 0
+
+
+Test Case 7  		<single>  (follows [if])
+   Vacancy pay :  not shown
+
+
+Test Case 8  		(Key = 1.2.2.1.1.)
+   Location filter    :  blank
+   Arrangement filter :  on-site, hybrid or remote
+   Contract filter    :  permanent or fixed-term
+   Minimum salary     :  0
+   Vacancy pay        :  not looked at
+
+
+Test Case 9  		(Key = 1.2.2.2.2.)
+   Location filter    :  blank
+   Arrangement filter :  on-site, hybrid or remote
+   Contract filter    :  permanent or fixed-term
+   Minimum salary     :  more than 0
+   Vacancy pay        :  reaches the minimum
+
+
+Test Case 10 		(Key = 1.2.2.2.3.)
+   Location filter    :  blank
+   Arrangement filter :  on-site, hybrid or remote
+   Contract filter    :  permanent or fixed-term
+   Minimum salary     :  more than 0
+   Vacancy pay        :  below the minimum
+
+
+Test Case 11 		(Key = 2.2.2.1.1.)
+   Location filter    :  a known location
+   Arrangement filter :  on-site, hybrid or remote
+   Contract filter    :  permanent or fixed-term
+   Minimum salary     :  0
+   Vacancy pay        :  not looked at
+
+
+Test Case 12 		(Key = 2.2.2.2.2.)
+   Location filter    :  a known location
+   Arrangement filter :  on-site, hybrid or remote
+   Contract filter    :  permanent or fixed-term
+   Minimum salary     :  more than 0
+   Vacancy pay        :  reaches the minimum
+
+
+Test Case 13 		(Key = 2.2.2.2.3.)
+   Location filter    :  a known location
+   Arrangement filter :  on-site, hybrid or remote
+   Contract filter    :  permanent or fixed-term
+   Minimum salary     :  more than 0
+   Vacancy pay        :  below the minimum
+

@@ -1,0 +1,36 @@
+# US13 apply_vacancy_filters(vacancies, known_locations, location,
+#                            arrangement, contract_type, minimum_salary)
+# [error] choices make the function return an "Error" message.
+# [single] choices are tested once on their own, with every other
+# category set to its normal choice, or to the one an [if] asks for.
+
+# The location filter
+Location filter:
+  blank.
+  a known location.
+  not a known location.         [error]
+
+# The work arrangement filter
+Arrangement filter:
+  blank.                        [single]
+  on-site, hybrid or remote.
+  something else.               [error]
+
+# The contract type filter
+Contract filter:
+  blank.                        [single]
+  permanent or fixed-term.
+  something else.               [error]
+
+# The minimum salary filter
+Minimum salary:
+  0.                            [property NoSalary]
+  more than 0.                  [property Salary]
+  less than 0.                  [error]
+
+# Top pay per year of the vacancy that passes the other filters
+Vacancy pay:
+  not looked at.                [if NoSalary]
+  reaches the minimum.          [if Salary]
+  below the minimum.            [if Salary]
+  not shown.                    [if Salary][single]
