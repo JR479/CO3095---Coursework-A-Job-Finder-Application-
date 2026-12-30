@@ -743,6 +743,63 @@ def preview_application(draft):
     print_list("Warnings", warnings)
     return blocking
 
+def submit_application():
+    """US25: Preview a draft and return its receipt after submission."""
+    draft = choose_application(my_applications())
+    if not draft:
+        print(NO_APPLICATION)
+        return
+
+    vacancy = vacancy_of(draft)
+    request = {"id": "REQ-" + draft["id"],
+               "draft_revision": draft["revision"],
+               "vacancy_revision": vacancy.get("revision", 1),
+               "confirmed": False}
+    if draft["status"] != "draft":
+        # A repeat request can return the original receipt without sending again.
+        print(applications.submit_application(
+            draft, session["email"], request, vacancy, [], today()))
+        return
+
+    # Keep the original attachment if the user cancels or the save fails.
+    preview = dict(draft)
+    details = applications.preview_cv_details(draft.get("cv"))
+    if details and not details["readable"] and not vacancy.get("cv_required", True):
+        print("Your CV cannot be opened. This vacancy does not require one.")
+        if ask_yes("Leave the CV out of this application?"):
+            preview["cv"] = {}
+    if preview_application(preview):
+        return
+    request["confirmed"] = ask_yes("Send this application?")
+    if not request["confirmed"]:
+        print("Submission cancelled. Your draft has been kept")
+        return
+
+    # Recheck the saved revisions and attachment after confirmation.
+    saved = load_data()
+    if not saved:
+        print("Error: the saved draft could not be checked")
+        return
+    data.update(saved)
+    current = find_by_id(my_applications(), draft["id"])
+    if not current:
+        print(NO_APPLICATION)
+        return
+    vacancy = vacancy_of(current)
+    candidate = dict(current)
+    if not preview.get("cv"):
+        candidate["cv"] = {}
+    details = applications.preview_cv_details(candidate.get("cv"))
+    _, blocking, _ = applications.prepare_application_preview(
+        candidate, my_profile(), vacancy, details, today())
+    print(applications.submit_application(
+        candidate, session["email"], request, vacancy, blocking, today()))
+    if candidate["status"] == "submitted":
+        current.update(candidate)
+        entry = find_entry(my_shortlist(), current["vacancy_id"])
+        if entry is not None:
+            entry["applied"] = True
+
 
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
@@ -758,6 +815,7 @@ def applications_menu():
     print("6. Write a cover letter from a template")
     print("7. Refresh a draft with newer details")
     print("8. Preview an application")
+    print("9. Submit an application")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -777,7 +835,8 @@ def applications_menu():
         refresh_draft()
     elif choice == "8":
         preview_application(choose_application(my_applications()))
-
+    elif choice == "9":
+        submit_application()
 
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
