@@ -657,6 +657,92 @@ def start_application():
                                          my_profile(),
                                          records("applications"), today()))
 
+def write_cover_letter():
+    """US22: Allow a job seeker to write a personalised cover letter."""
+    application = choose_application(my_applications())
+
+    if not application:
+        print(NO_APPLICATION)
+        return
+
+    templates = applications.COVER_LETTER_TEMPLATES
+    template_name = ask("Template (" + ", ".join(templates) + "): ")
+
+    # Use saved details and ask for any additional information
+    values = {
+        "name": my_profile()["name"],
+        "job_title": application["vacancy_title"],
+        "company": vacancy_of(application).get("organisation", ""),
+        "skill": ask("Your strongest skill for this job (optional): "),
+        "referee": ask("Who suggested you apply (optional): ")
+    }
+
+    # Ask before replacing an existing cover letter
+    confirm = True
+
+    if application["cover_letter"] != "":
+        confirm = ask_yes("Replace the cover letter you already have?")
+
+    print(applications.render_cover_letter(
+        application, template_name, templates, values, confirm
+    ))
+
+    print(application["cover_letter"])
+
+
+def refresh_draft():
+    """US23: Ask which parts of the application to refresh."""
+    draft = choose_application(my_applications())
+    if not draft:
+        print(NO_APPLICATION)
+        return
+    if draft["status"] != "draft":
+        print("Only draft applications can be refreshed.")
+        return
+
+    profile = my_profile()
+    if not profile:
+        print("Error: your profile could not be found")
+        return
+
+    started_revision = draft["revision"]
+    choices = {}
+    for item in applications.changed_draft_fields(draft, profile):
+        prompt = "Your " + item + " has changed. Update it or keep the draft version?"
+        choices[item] = ask_choice(prompt, ["update", "keep"])
+
+    # Another session may have saved the draft while we were answering.
+    saved = load_data()
+    if not saved:
+        print("Error: the saved draft could not be checked")
+        return
+    data.update(saved)
+    current = find_by_id(my_applications(), draft["id"])
+    if not current:
+        print(NO_APPLICATION)
+        return
+
+    print(applications.refresh_application_draft(
+        current, started_revision, my_profile(), vacancy_of(current), choices, today()
+    ))
+
+
+def preview_application(draft):
+    """US24: Show the application and flag anything that needs fixing."""
+    vacancy = vacancy_of(draft) if draft else {}
+    cv_details = {}
+    if draft and draft.get("status") == "draft":
+        cv_details = applications.preview_cv_details(draft.get("cv"))
+
+    preview, blocking, warnings = applications.prepare_application_preview(
+        draft, my_profile(), vacancy, cv_details, today()
+    )
+    if preview:
+        print("\n" + preview)
+    print_list("Must be fixed before you can submit", blocking)
+    print_list("Warnings", warnings)
+    return blocking
+
 
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
@@ -669,6 +755,9 @@ def applications_menu():
     print("3. Compare shortlisted vacancies")
     print("4. View my applications")
     print("5. Start or reopen an application")
+    print("6. Write a cover letter from a template")
+    print("7. Refresh a draft with newer details")
+    print("8. Preview an application")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -682,6 +771,14 @@ def applications_menu():
         show_applications()
     elif choice == "5":
         start_application()
+    elif choice == "6":
+        write_cover_letter()
+    elif choice == "7":
+        refresh_draft()
+    elif choice == "8":
+        preview_application(choose_application(my_applications()))
+
+
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
 # ---------------------------------------------------------------------
