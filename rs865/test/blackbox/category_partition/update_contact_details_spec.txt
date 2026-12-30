@@ -1,0 +1,49 @@
+# US05 update_contact_details - category partition specification
+
+# Inputs
+Phone:
+  Digits only.
+  Spaces and a leading plus.      [single]
+  Too few digits.                 [error]
+  Too many digits.                [error]
+  Has a letter.                   [error]
+
+Postcode:
+  Capital letters.
+  Small letters and spaces.       [single]
+
+Sign-in email:
+  Same as now.
+  Same as now in other case.      [single]
+  A new address.                  [property NewEmail]
+  Not an email address.           [error]
+  Used by another account.        [error]
+
+# The confirmation code (only needed for a new address)
+Waiting code:
+  None.                           [if NewEmail]
+  For this address.               [if NewEmail] [property Waiting]
+  For a different address.        [if NewEmail] [single]
+
+Code typed:
+  Right.                          [if Waiting]
+  Wrong.                          [error]
+
+Time:
+  Before the code expires.        [if Waiting]
+  Exactly when it expires.        [if Waiting] [single]
+  After it expires.               [error]
+
+# State of the stored records
+Profile revision:
+  Same as when editing began.
+  Changed since editing began.    [error]
+
+Account for the profile:
+  Exists.
+  Missing.                        [error]
+
+Saving to the file:
+  Works.
+  Profile cannot be saved.        [error]
+  Account cannot be saved.        [error]

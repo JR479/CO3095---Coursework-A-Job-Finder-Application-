@@ -424,6 +424,35 @@ def edit_headline():
         print("Not saved yet. You will be asked about it when you sign out.")
 
 
+def update_contact():
+    """US05"""
+    profile = my_profile()
+    account = my_account()
+    started = profile["revision"]
+    phone = ask_default("Phone", profile["phone"])
+    postcode = ask_default("Postcode", profile["postcode"])
+    email = ask_default("Sign-in email", profile["email"])
+    code = ""
+    if pending_code.get("email", "") == email.lower():
+        code = ask("Confirmation code sent to " + email + ": ")
+    message = accounts.update_contact_details(
+        profile, phone, postcode, email, code, started, records("accounts"),
+        pending_code, now())
+    if message.startswith("A confirmation code"):
+        print(message)
+        print("Test mailbox: the code is " + pending_code["code"])
+        code = ask("Confirmation code: ")
+        message = accounts.update_contact_details(
+            profile, phone, postcode, email, code, started,
+            records("accounts"), pending_code, now())
+    print(message)
+    if message.startswith("Contact details and sign-in email"):
+        # keep the session and this user's applications on the new email
+        session["email"] = account["email"]
+        for application in my_applications():
+            application["email"] = account["email"]
+
+
 def accounts_menu():
     """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
     print("\n--- Accounts and profiles ---")
@@ -433,6 +462,7 @@ def accounts_menu():
     print("4. Sign out")
     print("5. View my profile")
     print("6. Change my headline")
+    print("7. Update my contact details")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_seeker()
@@ -442,7 +472,7 @@ def accounts_menu():
         reset_password()
     elif choice == "4":
         sign_out()
-    elif choice not in ["5", "6"]:
+    elif choice not in ["5", "6", "7"]:
         return
     elif not signed_in_as("seeker"):
         return
@@ -450,6 +480,8 @@ def accounts_menu():
         show_profile()
     elif choice == "6":
         edit_headline()
+    elif choice == "7":
+        update_contact()
 
 
 # ---------------------------------------------------------------------
