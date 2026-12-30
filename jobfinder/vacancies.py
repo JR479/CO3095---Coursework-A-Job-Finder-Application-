@@ -333,7 +333,53 @@ def publish_vacancy(vacancy: dict, recruiter: dict, organisation: dict,
     or scheduled publication so that job seekers see an advert they can
     use.
     """
-    raise NotImplementedError
+    # 1.
+    if not _owns(recruiter, vacancy):
+        return "Error: you can only publish your own organisation's vacancies"
+    # 2. only a draft can be published (a closed one is reopened instead)
+    if vacancy["status"] != "draft":
+        return "Error: this vacancy has already been published"
+    # 3.
+    if not organisation.get("public", False):
+        return ("Error: publish your company profile first so job "
+                "seekers can see who you are")
+    missing = _missing_advert_fields(vacancy)
+    # 4.
+    if len(missing) > 0:
+        return "Error: the advert still needs: " + ", ".join(missing)
+    # 5 and 6. Check offices and compulsory days before publishing.
+    error = _workplace_error(vacancy)
+    if error:
+        return error
+    # The draft menu also lets through skills, experience and pay that
+    # job seekers cannot use.
+    error = _detail_error(vacancy)
+    if error:
+        return error
+    # 7.
+    if to_date(vacancy["deadline"]) is None:
+        return "Error: the deadline must be a real date (YYYY-MM-DD)"
+    if vacancy["publish_date"] and to_date(vacancy["publish_date"]) is None:
+        return "Error: the opening date must be a real date (YYYY-MM-DD)"
+    if vacancy["deadline"] < today:
+        return "Error: the deadline has already passed"
+    if vacancy["deadline"] < vacancy["publish_date"]:
+        return "Error: the advert closes before it opens"
+    backup = dict(vacancy)
+    # 8.
+    if vacancy["publish_date"] > today:
+        message = ("Vacancy scheduled. It will be shown from "
+                   + vacancy["publish_date"])
+    else:
+        vacancy["publish_date"] = today
+        message = "Vacancy published"
+    vacancy["status"] = "published"
+    vacancy["revision"] = vacancy["revision"] + 1
+    # 9.
+    if not save_record("vacancies", vacancy):
+        _restore(vacancy, backup)
+        return "Error: the vacancy could not be published, try again"
+    return message
 
 
 def edit_published_vacancy(vacancy: dict, recruiter: dict, changes: dict,
