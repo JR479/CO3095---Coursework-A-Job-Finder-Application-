@@ -180,6 +180,57 @@ def start_application(user: dict, vacancy: dict, profile: dict,
             + str(len(draft["warnings"])) + " warning(s)")
 
 
+MAX_LETTER_LENGTH = 2000
+REQUIRED_FIELDS = ["name", "job_title", "company"]
+OPTIONAL_FIELDS = ["skill", "referee"]
+# Cover letter templates. A word in {braces} is replaced by a value.
+# A line with an optional word is left out if no value is given for it.
+COVER_LETTER_TEMPLATES = {
+    "standard": ("Dear {company} recruitment team,\n"
+                 "I would like to apply for the {job_title} role.\n"
+                 "My strongest skill for this job is {skill}.\n"
+                 "{referee} suggested that I apply.\n"
+                 "I look forward to hearing from you.\n"
+                 "Yours faithfully,\n"
+                 "{name}"),
+    "short": ("Dear {company},\n"
+              "Please accept my application for {job_title}.\n"
+              "Kind regards,\n"
+              "{name}"),
+}
+
+
+def _find_placeholders(template):
+    """Return the names inside {braces}, or None if the braces are wrong."""
+    names = []
+    name = None         # None means we are not inside a placeholder
+    for character in template:
+        if character == "{":
+            if name is not None:
+                return None
+            name = ""
+        elif character == "}":
+            if name is None or name == "":
+                return None
+            if name not in names:
+                names.append(name)
+            name = None
+        elif name is not None:
+            name = name + character
+    if name is not None:
+        return None
+    return names
+
+
+def _drop_lines_with(text, marker):
+    """Remove every line of the text that contains the marker."""
+    kept = []
+    for line in text.split("\n"):
+        if marker not in line:
+            kept.append(line)
+    return "\n".join(kept)
+
+
 def render_cover_letter(application: dict, template_name: str,
                         templates: dict, values: dict,
                         confirm_replace: bool) -> str:
@@ -187,26 +238,206 @@ def render_cover_letter(application: dict, template_name: str,
     a template so that I can reuse its structure while tailoring it to
     a vacancy.
     """
-    raise NotImplementedError
+
+    # Only draft applications can be edited
+    if application["status"] != "draft":
+        return "Error: only a draft application can be changed"
+
+    # Check that the selected template exists
+    if template_name not in templates:
+        return "Error: there is no template called '" + template_name + "'"
+
+    template = templates[template_name]
+
+    if template.strip() == "":
+        return "Error: that template is empty"
+
+    # Find the placeholders that need to be filled in
+    names = _find_placeholders(template)
+
+    if names is None:
+        return "Error: the template has a mistake in its {placeholders}"
+
+    letter = template
+
+    for name in names:
+        value = str(values.get(name, "")).strip()
+
+        # Make sure the placeholder is one we support
+        if name not in REQUIRED_FIELDS + OPTIONAL_FIELDS:
+            return ("Error: the template uses {" + name
+                    + "}, which is not supported")
+
+        # Required information cannot be left blank
+        if value == "" and name in REQUIRED_FIELDS:
+            return "Error: a value is needed for {" + name + "}"
+
+        # Remove the line if optional information was not provided
+        if value == "":
+            letter = _drop_lines_with(letter, "{" + name + "}")
+        else:
+            # Replace the placeholder with the user's information
+            letter = value.join(letter.split("{" + name + "}"))
+
+    if len(letter) > MAX_LETTER_LENGTH:
+        return ("Error: the letter is longer than "
+                + str(MAX_LETTER_LENGTH) + " characters")
+
+    # Keep the original letter if the user does not want to replace it
+    if application["cover_letter"] != "" and not confirm_replace:
+        return "Your existing cover letter was kept"
+
+    application["cover_letter"] = letter
+    application["revision"] = application["revision"] + 1
+
+    return "Cover letter written (" + str(len(letter)) + " characters)"
+
+
+def _is_open(vacancy, today):
+    """A vacancy stays open until the end of its deadline date."""
+    if vacancy.get("status") != "published":
+        return False
+    if vacancy.get("publish_date", "") > today:
+        return False
+    deadline = vacancy.get("deadline", "")
+    return not deadline or deadline >= today
+
+
+def changed_draft_fields(draft, profile):
+    """The profile and CV can change independently."""
+    changed = []
+    if profile["revision"] != draft["profile_revision"]:
+        changed.append("profile")
+    if profile.get("cv", {}).get("version", 0) != draft.get("cv", {}).get("version", 0):
+        changed.append("cv")
+    return changed
 
 
 def refresh_application_draft(draft: dict, started_revision: int,
                               profile: dict, vacancy: dict, choices: dict,
                               today: str) -> str:
-    """US23: As a job seeker, I want to control how an existing draft
-    incorporates newer profile, CV and vacancy details so that I can
-    preserve my edits.
-    """
-    raise NotImplementedError
+    """US23: Refresh a draft while keeping the edits the applicant wants."""
+    if not draft:
+        return "Error: that draft does not exist"
+    if draft["status"] != "draft":
+        return "Error: this application has already been submitted"
+    if draft["revision"] != started_revision:
+        return "Error: the draft was changed after you opened it"
+    if not profile:
+        return "Error: your profile could not be found"
+
+    # Work on a copy so a failed save leaves the original draft alone.
+    updated = draft.copy()
+    notes = []
+    for item in changed_draft_fields(draft, profile):
+        choice = choices.get(item)
+        if choice not in ("update", "keep"):
+            return "Error: choose update or keep for your " + item
+        notes.append(item + ": " + choice)
+        if choice == "keep":
+            continue
+
+        if item == "profile":
+            for field in ("name", "email", "phone", "postcode"):
+                updated[field] = profile.get(field, draft.get(field, ""))
+            updated["profile_revision"] = profile["revision"]
+        else:
+            updated["cv"] = dict(profile.get("cv", {}))
+
+    # Keep the applicant's letter even if the employer changes the job title.
+    if not vacancy:
+        notes.append("the vacancy has been removed, so it cannot be submitted")
+    else:
+        if vacancy.get("revision", 1) != draft["vacancy_revision"]:
+            notes.append("the vacancy has changed, so check its details")
+        updated["vacancy_revision"] = vacancy.get("revision", 1)
+        updated["vacancy_title"] = vacancy.get("title", draft["vacancy_title"])
+
+    updated["can_submit"] = _is_open(vacancy, today)
+    if vacancy.get("deadline") and vacancy["deadline"] < today:
+        notes.append("the deadline has passed, so it cannot be submitted")
+    elif vacancy and not updated["can_submit"]:
+        notes.append("the vacancy is not open for applications")
+
+    updated["revision"] += 1
+    if not save_record("applications", updated):
+        return "Error: the refreshed draft could not be saved"
+
+    draft.update(updated)
+    return ("Draft refreshed. " + "; ".join(notes)).rstrip()
+
+
+def preview_cv_details(cv):
+    """Check that the attached CV can be opened and isn't empty."""
+    details = check_cv_file(cv)
+    if not details or not details["readable"]:
+        return details
+
+    # The app may be launched from outside the project folder.
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(root, details["path"])
+    try:
+        # Reading one byte works for both text and binary files.
+        with open(path, "rb") as cv_file:
+            details["readable"] = bool(cv_file.read(1))
+    except OSError:
+        details["readable"] = False
+    return details
+
+
+def _preview_text(draft, vacancy, cv_details):
+    """Show the contact details saved in the draft, including any edits."""
+    title = vacancy.get("title") or draft.get("vacancy_title") or "Unknown vacancy"
+    cv_label = "none attached"
+    if cv_details:
+        cv_label = cv_details.get("label") or "attached CV"
+
+    lines = ["Application for: " + title,
+             "Name: " + (draft.get("name") or ""),
+             "Email: " + (draft.get("email") or ""),
+             "Phone: " + (draft.get("phone") or ""),
+             "CV: " + cv_label,
+             "Cover letter:",
+             draft.get("cover_letter") or "(none)"]
+    return "\n".join(lines)
 
 
 def prepare_application_preview(draft: dict, profile: dict, vacancy: dict,
                                 cv_details: dict, today: str) -> tuple:
-    """US24: As a job seeker, I want to preview what the employer will
-    receive and distinguish blocking issues from warnings so that I can
-    fix my application.
-    """
-    raise NotImplementedError
+    """US24: Return the preview, blocking issues and warnings separately."""
+    if not draft:
+        return "", ["There is no draft to preview"], []
+    if draft.get("status", "draft") != "draft":
+        return "", ["Only draft applications can be previewed"], []
+
+    blocking = []
+    warnings = []
+    vacancy = vacancy or {}
+    contact_fields = ("name", "email", "phone")
+    if any(not (draft.get(field) or "").strip() for field in contact_fields):
+        blocking.append("Your name, email and phone number are needed")
+
+    if vacancy and vacancy.get("cv_required", True) and not cv_details:
+        blocking.append("This vacancy needs a CV")
+    if cv_details and not cv_details.get("readable"):
+        blocking.append("Your CV file cannot be opened")
+
+    # An optional letter can be left out without stopping submission.
+    if vacancy and not (draft.get("cover_letter") or "").strip():
+        if vacancy.get("cover_letter_required", False):
+            blocking.append("This vacancy needs a cover letter")
+        else:
+            warnings.append("No cover letter (it is optional)")
+
+    if profile and profile.get("revision", 0) > draft.get("profile_revision", 0):
+        warnings.append("Your profile has changed since the draft was made")
+    if vacancy and vacancy.get("revision", 1) != draft.get("vacancy_revision", 1):
+        warnings.append("The vacancy has changed since the draft was made")
+
+    if not _is_open(vacancy, today):
+        blocking.append("The vacancy is not taking applications")
+
+    return _preview_text(draft, vacancy, cv_details), blocking, warnings
 
 
 def submit_application(draft: dict, email: str, request: dict,

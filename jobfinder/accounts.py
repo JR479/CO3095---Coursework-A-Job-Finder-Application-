@@ -70,6 +70,15 @@ def _valid_changes(changes):
     return True
 
 
+def _is_valid_phone(phone):
+    """True for 10 to 15 digits, with spaces and a leading + allowed."""
+    # split the number at the spaces and join the pieces without them
+    digits = "".join(phone.split(" "))
+    if digits.startswith("+"):
+        digits = digits[1:]
+    return digits.isdigit() and 10 <= len(digits) <= 15
+
+
 def _restore(record, backup):
     """Put a record back to how it was before a failed save."""
     record.clear()
@@ -271,8 +280,61 @@ def update_contact_details(profile: dict, new_phone: str, new_postcode: str,
                            now: str) -> str:
     """US05: As a job seeker, I want to update my contact details and
     confirm a new sign-in email so that my account remains reachable.
+
+    A new email is only used after the code sent to it has been typed
+    in. pending_code holds that code between the two calls and is empty
+    when no code is waiting.
     """
-    raise NotImplementedError
+    new_email = new_email.strip().lower()
+    # 1.
+    if not _is_valid_phone(new_phone):
+        return "Error: the phone number should be 10 to 15 digits"
+    # 2.
+    if not is_valid_email(new_email):
+        return "Error: that does not look like an email address"
+    # 3.
+    if new_email == profile["email"]:
+        message = "Contact details updated"
+    # 4.
+    elif find_account(accounts, new_email) is not None:
+        return "Error: another account already uses that email"
+    # 5.
+    elif pending_code.get("email", "") != new_email:
+        pending_code["email"] = new_email
+        pending_code["code"] = str(random.randint(100000, 999999))
+        pending_code["expires"] = add_minutes(now, CODE_MINUTES)
+        return ("A confirmation code has been sent to " + new_email
+                + ". Enter it to finish the change")
+    # 6.
+    elif now > pending_code["expires"]:
+        pending_code.clear()
+        return "Error: the confirmation code has expired, please start again"
+    # 7.
+    elif code != pending_code["code"]:
+        return "Error: the confirmation code is not correct"
+    else:
+        message = "Contact details and sign-in email updated"
+    # 8.
+    if profile["revision"] != started_revision:
+        return "Error: your profile was changed after you started editing"
+    account = find_account(accounts, profile["email"])
+    if account is None:
+        return "Error: the account for this profile could not be found"
+    profile_backup = dict(profile)
+    account_backup = dict(account)
+    profile["phone"] = new_phone.strip()
+    profile["postcode"] = new_postcode.strip().upper()
+    profile["email"] = new_email
+    profile["revision"] = profile["revision"] + 1
+    account["email"] = new_email
+    # 9.
+    if not (save_record("profiles", profile)
+            and save_record("accounts", account)):
+        _restore(profile, profile_backup)
+        _restore(account, account_backup)
+        return "Error: your contact details could not be saved"
+    pending_code.clear()
+    return message
 
 
 def save_employment_record(profile: dict, job: dict, today: str) -> str:

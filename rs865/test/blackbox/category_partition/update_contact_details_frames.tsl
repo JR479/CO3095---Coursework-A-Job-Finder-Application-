@@ -1,0 +1,99 @@
+
+Test Case 1  		<single>
+   Phone :  Spaces and a leading plus
+
+
+Test Case 2  		<error>
+   Phone :  Too few digits
+
+
+Test Case 3  		<error>
+   Phone :  Too many digits
+
+
+Test Case 4  		<error>
+   Phone :  Has a letter
+
+
+Test Case 5  		<single>
+   Postcode :  Small letters and spaces
+
+
+Test Case 6  		<single>
+   Sign-in email :  Same as now in other case
+
+
+Test Case 7  		<error>
+   Sign-in email :  Not an email address
+
+
+Test Case 8  		<error>
+   Sign-in email :  Used by another account
+
+
+Test Case 9  		<single>  (follows [if])
+   Waiting code :  For a different address
+
+
+Test Case 10 		<error>
+   Code typed :  Wrong
+
+
+Test Case 11 		<single>  (follows [if])
+   Time :  Exactly when it expires
+
+
+Test Case 12 		<error>
+   Time :  After it expires
+
+
+Test Case 13 		<error>
+   Profile revision :  Changed since editing began
+
+
+Test Case 14 		<error>
+   Account for the profile :  Missing
+
+
+Test Case 15 		<error>
+   Saving to the file :  Profile cannot be saved
+
+
+Test Case 16 		<error>
+   Saving to the file :  Account cannot be saved
+
+
+Test Case 17 		(Key = 1.1.1.0.0.0.1.1.1.)
+   Phone                   :  Digits only
+   Postcode                :  Capital letters
+   Sign-in email           :  Same as now
+   Waiting code            :  <n/a>
+   Code typed              :  <n/a>
+   Time                    :  <n/a>
+   Profile revision        :  Same as when editing began
+   Account for the profile :  Exists
+   Saving to the file      :  Works
+
+
+Test Case 18 		(Key = 1.1.3.1.0.0.1.1.1.)
+   Phone                   :  Digits only
+   Postcode                :  Capital letters
+   Sign-in email           :  A new address
+   Waiting code            :  None
+   Code typed              :  <n/a>
+   Time                    :  <n/a>
+   Profile revision        :  Same as when editing began
+   Account for the profile :  Exists
+   Saving to the file      :  Works
+
+
+Test Case 19 		(Key = 1.1.3.2.1.1.1.1.1.)
+   Phone                   :  Digits only
+   Postcode                :  Capital letters
+   Sign-in email           :  A new address
+   Waiting code            :  For this address
+   Code typed              :  Right
+   Time                    :  Before the code expires
+   Profile revision        :  Same as when editing began
+   Account for the profile :  Exists
+   Saving to the file      :  Works
