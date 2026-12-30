@@ -2,9 +2,16 @@
 
 from jobfinder import (CONTRACT_TYPES, PAY_UNITS, find_account, find_by_id, has_duplicates, is_strong_password, is_valid_email,
                        next_id, save_record)
+from jobfinder import to_date
+
 
 MAX_WEEKLY_HOURS = 48
-
+#The names that are accepted for the days of the week
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+            "Saturday", "Sunday"]
+#Adverts require this before publishing
+ADVERT_FIELDS = ["title", "description", "arrangement", "contract_type",
+                 "deadline"]
 
 def _find_organisation(organisations, name):
     #Finds the organisation with the name that its searching for
@@ -100,6 +107,72 @@ def _skill_names(vacancy):
     for skill in vacancy.get("essential_skills", []):
         names.append(skill["name"])
     return names
+
+def _missing_advert_fields(vacancy):
+    #Returns adverts that are blank
+    missing = []
+    for field in ADVERT_FIELDS:
+        if str(vacancy.get(field, "")).strip() == "":
+            missing.append(field)
+    return missing
+
+def _workplace_error(vacancy):
+    #Checks the office details on edited ones or new ones
+    sites = vacancy.get("sites", [])
+    days = vacancy.get("onsite_days", 0)
+    #Only whole days are counter
+    if days not in [0, 1, 2, 3, 4, 5, 6, 7]:
+        return "Error: days on site must be a whole number from 0 to 7"
+    if vacancy.get("arrangement") == "remote":
+        if (vacancy.get("onsite_days", 0) != 0
+                or vacancy.get("required_weekdays")):
+            return "Error: a remote job cannot have required office days"
+    elif not sites:
+        return "Error: a job with office days needs at least one site"
+    required = vacancy.get("required_weekdays", [])
+    if has_duplicates(required):
+        return "Error: the same weekday is listed twice"
+    for day in required:
+        #Capitals is the first letter and lowercase after
+        if day[:1].upper() + day[1:].lower() not in WEEKDAYS:
+            return "Error: '" + day + "' is not a day of the week"
+    if len(required) > days:
+        return "Error: there are more required weekdays than days on site"
+    # Search uses the first office as the location when a draft is saved.
+    location = "Remote"
+    if sites:
+        location = sites[0]
+    if vacancy.get("location", location) != location:
+        return "Error: the advert location should be " + location
+    return ""
+
+def _detail_error(vacancy):
+    #Checks for skills, experience and pay on adverts
+    for skill in vacancy.get("essential_skills", []):
+        # the same 1 to 5 scale that job seekers use (US08)
+        if (skill["name"].strip() == ""
+                or skill["level"] not in [1, 2, 3, 4, 5]):
+            return ("Error: each essential skill needs a name and a level "
+                    "from 1 to 5")
+    months = vacancy.get("min_experience_months", 0)
+    # US12 counts experience in complete months
+    if months < 0 or months % 1 != 0:
+        return ("Error: the months of experience needed must be a whole "
+                "number, 0 or more")
+    low = vacancy.get("pay_min", 0)
+    high = vacancy.get("pay_max", 0)
+    if high != 0 and high < low:
+        return "Error: the highest pay is less than the lowest pay"
+    if (low != 0 or high != 0) and vacancy.get("pay_unit") not in PAY_UNITS:
+        return "Error: pay must be per hour, month or year"
+    # US16 cannot work out hourly pay per year without the weekly hours
+    if (vacancy.get("pay_unit") == "hour" and (low != 0 or high != 0)
+            and vacancy.get("weekly_hours", 0) <= 0):
+        return "Error: hourly pay needs the weekly hours"
+    if not 1 <= vacancy.get("paid_weeks", 52) <= 52:
+        return "Error: paid weeks a year must be from 1 to 52"
+    return ""
+
 
 def register_recruiter(name: str, email: str, password: str,
                        organisation_name: str, invitation_code: str,
