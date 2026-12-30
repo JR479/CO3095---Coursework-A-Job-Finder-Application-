@@ -446,8 +446,51 @@ def submit_application(draft: dict, email: str, request: dict,
     """US25: As a job seeker, I want to submit a valid draft once and
     receive a receipt so that I can confirm my application was
     recorded.
+
+    request holds an id for this attempt, the draft and vacancy
+    revisions that were previewed and whether the user confirmed.
     """
-    raise NotImplementedError
+    if not draft:
+        return "Error: that application does not exist"
+    # 1.
+    if draft["email"] != email:
+        return "Error: this draft belongs to another user"
+    # 2. the same request sent twice gets the same receipt back
+    if draft["receipt"] != "" and draft["request_id"] == request["id"]:
+        return "Already submitted. Your receipt is " + draft["receipt"]
+    # 3.
+    if draft["status"] != "draft":
+        return ("Error: this application is " + draft["status"]
+                + " and cannot be submitted")
+    # 4.
+    if draft["revision"] != request["draft_revision"]:
+        return "Error: the draft changed after the preview, preview again"
+    # 5.
+    if vacancy.get("revision", 1) != request["vacancy_revision"]:
+        return "Error: the vacancy changed after the preview, preview again"
+    # 6.
+    if not _is_open(vacancy, today):
+        return "Error: the vacancy is not taking applications"
+    # 7.
+    if len(blocking_issues) > 0:
+        return ("Error: fix this before submitting: "
+                + "; ".join(blocking_issues))
+    # 8.
+    if not request["confirmed"]:
+        return "Submission cancelled. Your draft has been kept"
+    updated = dict(draft)
+    updated["status"] = "submitted"
+    updated["submitted"] = today
+    updated["request_id"] = request["id"]
+    updated["receipt"] = "R-" + draft["id"] + "-" + today.replace("-", "")
+    updated["history"] = draft["history"] + [
+        {"date": today, "status": "submitted", "note": ""}]
+    updated["revision"] = updated["revision"] + 1
+    # 9.
+    if not save_record("applications", updated):
+        return "Error: the application could not be recorded, try again"
+    draft.update(updated)
+    return "Application submitted. Your receipt is " + updated["receipt"]
 
 
 def manage_application_follow_up(application: dict, follow_up_date: str,
