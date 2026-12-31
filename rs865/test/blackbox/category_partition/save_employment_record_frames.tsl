@@ -1,0 +1,95 @@
+
+Test Case 1  		<error>
+   Job :  Id not on the profile
+
+
+Test Case 2  		<error>
+   Employer and title :  Employer blank
+
+
+Test Case 3  		<error>
+   Employer and title :  Title blank
+
+
+Test Case 4  		<single>
+   Start date :  Today
+
+
+Test Case 5  		<error>
+   Start date :  Not a real date
+
+
+Test Case 6  		<error>
+   Start date :  After today
+
+
+Test Case 7  		<single>  (follows [if])
+   End date :  Same day as the start
+
+
+Test Case 8  		<single>  (follows [if])
+   End date :  Today
+
+
+Test Case 9  		<error>
+   End date :  Given for a current job
+
+
+Test Case 10 		<error>
+   End date :  Blank for a past job
+
+
+Test Case 11 		<error>
+   End date :  Not a real date
+
+
+Test Case 12 		<error>
+   End date :  Before the start
+
+
+Test Case 13 		<error>
+   End date :  After today
+
+
+Test Case 14 		<error>
+   Duplicate :  Same employer, title and start
+
+
+Test Case 15 		<error>
+   Duplicate :  The same in other letter case
+
+
+Test Case 16 		(Key = 1.1.1.1.1.1.)
+   Job                :  New
+   Employer and title :  Both given
+   Start date         :  Before today
+   Type of job        :  Current
+   End date           :  Blank
+   Duplicate          :  No job like it
+
+
+Test Case 17 		(Key = 1.1.1.2.2.1.)
+   Job                :  New
+   Employer and title :  Both given
+   Start date         :  Before today
+   Type of job        :  Past
+   End date           :  Between the start and today
+   Duplicate          :  No job like it
+
+
+Test Case 18 		(Key = 2.1.1.1.1.1.)
+   Job                :  Already on the profile
+   Employer and title :  Both given
+   Start date         :  Before today
+   Type of job        :  Current
+   End date           :  Blank
+   Duplicate          :  No job like it
+
+
+Test Case 19 		(Key = 2.1.1.2.2.1.)
+   Job                :  Already on the profile
+   Employer and title :  Both given
+   Start date         :  Before today
+   Type of job        :  Past
+   End date           :  Between the start and today
+   Duplicate          :  No job like it

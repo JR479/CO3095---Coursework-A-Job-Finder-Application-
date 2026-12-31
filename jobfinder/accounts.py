@@ -4,6 +4,7 @@ import random
 from jobfinder import (MIN_PASSWORD_LENGTH, add_minutes, find_account,
                        has_required_characters, is_strong_password,
                        is_valid_email, next_id, save_record)
+from jobfinder import find_by_id, to_date
 
 MAX_FAILED_ATTEMPTS = 3      # wrong passwords allowed before a lockout
 LOCKOUT_MINUTES = 15
@@ -83,6 +84,27 @@ def _restore(record, backup):
     """Put a record back to how it was before a failed save."""
     record.clear()
     record.update(backup)
+
+
+def _store_item(items, item, prefix):
+    """Add a new item to a profile list, or update the one being edited."""
+    existing = find_by_id(items, item.get("id", ""))
+    if existing is None:
+        item["id"] = next_id(items, prefix)
+        items.append(item)
+    else:
+        existing.update(item)
+
+
+def _is_duplicate_job(jobs, job):
+    """True if another job has the same employer, title and start date."""
+    for other in jobs:
+        if (other["id"] != job.get("id", "")
+                and other["employer"].lower() == job["employer"].lower()
+                and other["title"].lower() == job["title"].lower()
+                and other["start_date"] == job["start_date"]):
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------
@@ -340,8 +362,40 @@ def update_contact_details(profile: dict, new_phone: str, new_postcode: str,
 def save_employment_record(profile: dict, job: dict, today: str) -> str:
     """US06: As a job seeker, I want to record and edit current and
     past jobs so that my profile accurately represents my work history.
+
+    job["id"] is blank for a new job, or the id of the job to change.
     """
-    raise NotImplementedError
+    jobs = profile["jobs"]
+    # 1.
+    if job.get("id", "") != "" and find_by_id(jobs, job["id"]) is None:
+        return "Error: there is no job with that id on your profile"
+    # 2.
+    if job["employer"].strip() == "" or job["title"].strip() == "":
+        return "Error: the employer and the job title are both needed"
+    # 3.
+    if to_date(job["start_date"]) is None:
+        return "Error: the start date must be a real date (YYYY-MM-DD)"
+    # 4.
+    if job["start_date"] > today:
+        return "Error: the start date is in the future"
+    # 5.
+    if job["current"] and job["end_date"] != "":
+        return "Error: a current job cannot have an end date"
+    # 6.
+    if not job["current"] and to_date(job["end_date"]) is None:
+        return "Error: a past job needs an end date (YYYY-MM-DD)"
+    # 7.
+    if not job["current"] and job["end_date"] < job["start_date"]:
+        return "Error: the end date is before the start date"
+    # 8.
+    if not job["current"] and job["end_date"] > today:
+        return "Error: a past job cannot end in the future"
+    # 9.
+    if _is_duplicate_job(jobs, job):
+        return "Error: this job is already on your profile"
+    _store_item(jobs, job, profile["id"] + "-J")
+    profile["revision"] = profile["revision"] + 1
+    return "Job saved: " + job["title"] + " at " + job["employer"]
 
 
 def save_qualification(profile: dict, qualification: dict,

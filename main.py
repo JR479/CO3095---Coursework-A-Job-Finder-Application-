@@ -453,6 +453,25 @@ def update_contact():
             application["email"] = account["email"]
 
 
+def save_job():
+    """US06"""
+    profile = my_profile()
+    job_id = ask("Job id to change (Enter for a new job): ").upper()
+    old = find_by_id(profile["jobs"], job_id)
+    if old is None:
+        old = {"employer": "", "title": "", "start_date": "",
+               "end_date": ""}
+    job = {"id": job_id,
+           "employer": ask_default("Employer", old["employer"]),
+           "title": ask_default("Job title", old["title"]),
+           "start_date": ask_default("Start date (YYYY-MM-DD)",
+                                     old["start_date"]),
+           "current": ask_yes("Is this your current job?"),
+           "end_date": ask_default("End date (YYYY-MM-DD, blank if "
+                                   "current)", old["end_date"])}
+    print(accounts.save_employment_record(profile, job, today()))
+
+
 def accounts_menu():
     """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
     print("\n--- Accounts and profiles ---")
@@ -463,6 +482,7 @@ def accounts_menu():
     print("5. View my profile")
     print("6. Change my headline")
     print("7. Update my contact details")
+    print("8. Add or change a job")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_seeker()
@@ -472,7 +492,7 @@ def accounts_menu():
         reset_password()
     elif choice == "4":
         sign_out()
-    elif choice not in ["5", "6", "7"]:
+    elif choice not in ["5", "6", "7", "8"]:
         return
     elif not signed_in_as("seeker"):
         return
@@ -482,6 +502,8 @@ def accounts_menu():
         edit_headline()
     elif choice == "7":
         update_contact()
+    elif choice == "8":
+        save_job()
 
 
 # ---------------------------------------------------------------------
@@ -538,6 +560,25 @@ def profile_fit():
     print_list("Evidence incomplete", incomplete)
 
 
+def filter_vacancies():
+    """US13. Filter jobs by place, work arrangement, contract and pay."""
+    print("Press Enter to leave a filter out.")
+    print("Locations: " + ", ".join(known_locations()))
+    location = ask("Location: ")
+    arrangement = ask("Work arrangement (" + ", ".join(ARRANGEMENTS)
+                      + "): ").lower()
+    contract_type = ask("Contract type (" + ", ".join(CONTRACT_TYPES)
+                        + "): ").lower()
+    minimum_salary = ask_number("Minimum salary per year", 0)
+    message, matches = search.apply_vacancy_filters(
+        open_vacancies(), known_locations(), location, arrangement,
+        contract_type, minimum_salary)
+    print(message)
+    for vacancy in matches:
+        print_vacancy_line(vacancy)
+    remember_results(matches)
+
+
 def search_menu():
     """Section 2: Job Search and Discovery (US10 to US18)"""
     if not signed_in_as("seeker"):
@@ -546,6 +587,7 @@ def search_menu():
     print("1. Open vacancies grouped by urgency")
     print("2. Search by keywords")
     print("3. Check a vacancy against my profile")
+    print("4. Filter vacancies")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         show_open_vacancies()
@@ -553,6 +595,8 @@ def search_menu():
         keyword_search()
     elif choice == "3":
         profile_fit()
+    elif choice == "4":
+        filter_vacancies()
 
 
 # ---------------------------------------------------------------------
