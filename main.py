@@ -453,6 +453,25 @@ def update_contact():
             application["email"] = account["email"]
 
 
+def save_job():
+    """US06"""
+    profile = my_profile()
+    job_id = ask("Job id to change (Enter for a new job): ").upper()
+    old = find_by_id(profile["jobs"], job_id)
+    if old is None:
+        old = {"employer": "", "title": "", "start_date": "",
+               "end_date": ""}
+    job = {"id": job_id,
+           "employer": ask_default("Employer", old["employer"]),
+           "title": ask_default("Job title", old["title"]),
+           "start_date": ask_default("Start date (YYYY-MM-DD)",
+                                     old["start_date"]),
+           "current": ask_yes("Is this your current job?"),
+           "end_date": ask_default("End date (YYYY-MM-DD, blank if "
+                                   "current)", old["end_date"])}
+    print(accounts.save_employment_record(profile, job, today()))
+
+
 def accounts_menu():
     """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
     print("\n--- Accounts and profiles ---")
@@ -463,6 +482,7 @@ def accounts_menu():
     print("5. View my profile")
     print("6. Change my headline")
     print("7. Update my contact details")
+    print("8. Add or change a job")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_seeker()
@@ -472,7 +492,7 @@ def accounts_menu():
         reset_password()
     elif choice == "4":
         sign_out()
-    elif choice not in ["5", "6", "7"]:
+    elif choice not in ["5", "6", "7", "8"]:
         return
     elif not signed_in_as("seeker"):
         return
@@ -482,6 +502,8 @@ def accounts_menu():
         edit_headline()
     elif choice == "7":
         update_contact()
+    elif choice == "8":
+        save_job()
 
 
 # ---------------------------------------------------------------------

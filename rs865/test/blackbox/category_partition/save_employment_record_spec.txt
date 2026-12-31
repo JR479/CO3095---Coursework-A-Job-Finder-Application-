@@ -1,0 +1,40 @@
+# US06 save_employment_record - category partition specification
+
+# Which job
+Job:
+  New.
+  Already on the profile.
+  Id not on the profile.          [error]
+
+Employer and title:
+  Both given.
+  Employer blank.                 [error]
+  Title blank.                    [error]
+
+# Dates
+Start date:
+  Before today.
+  Today.                          [single]
+  Not a real date.                [error]
+  After today.                    [error]
+
+Type of job:
+  Current.                        [property Current]
+  Past.                           [property Past]
+
+End date:
+  Blank.                          [if Current]
+  Between the start and today.    [if Past]
+  Same day as the start.          [if Past] [single]
+  Today.                          [if Past] [single]
+  Given for a current job.        [error]
+  Blank for a past job.           [error]
+  Not a real date.                [error]
+  Before the start.               [error]
+  After today.                    [error]
+
+# Other jobs on the profile
+Duplicate:
+  No job like it.
+  Same employer, title and start. [error]
+  The same in other letter case.  [error]
