@@ -6,6 +6,8 @@ from jobfinder import to_date
 
 
 MAX_WEEKLY_HOURS = 48
+#These are fields that can not change once people apply
+PROTECTED_FIELDS = ["title", "contract_type", "arrangement"]
 #The names that are accepted for the days of the week
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
             "Saturday", "Sunday"]
@@ -172,6 +174,13 @@ def _detail_error(vacancy):
     if not 1 <= vacancy.get("paid_weeks", 52) <= 52:
         return "Error: paid weeks a year must be from 1 to 52"
     return ""
+
+def _changes_field(vacancy, changes, fields):
+    #Outputs true if the changes produces a new value to any of the fields listed
+    for field in fields:
+        if field in changes and changes[field] != vacancy.get(field):
+            return True
+    return False
 
 
 def register_recruiter(name: str, email: str, password: str,
@@ -389,7 +398,69 @@ def edit_published_vacancy(vacancy: dict, recruiter: dict, changes: dict,
     highlight material changes so that applicants can review what
     changed.
     """
-    raise NotImplementedError
+    # 1.
+    if not vacancy:
+        return "Error: that vacancy does not exist"
+    # 2.
+    if not _owns(recruiter, vacancy):
+        return "Error: you can only edit your own organisation's vacancies"
+    # 3.
+    deadline = vacancy.get("deadline", "")
+    if (vacancy["status"] != "published"
+            or (deadline != "" and deadline < today)):
+        return "Error: only a published vacancy that is open can be edited"
+    # 4.
+    if vacancy["revision"] != started_revision:
+        return "Error: the vacancy was changed after you opened it"
+    proposed = dict(vacancy)
+    proposed.update(changes)
+    if proposed == vacancy:
+        return "Nothing was changed."
+    if "title" in changes and changes["title"].strip() == "":
+        return "Error: the vacancy needs a title"
+    # 5.
+    if application_count > 0 and _changes_field(vacancy, changes,
+                                                PROTECTED_FIELDS):
+        return ("Error: the title, contract type and work arrangement "
+                "cannot change once people have applied")
+    # 6.
+    if "deadline" in changes:
+        if to_date(changes["deadline"]) is None:
+            return "Error: the new deadline must be a real date (YYYY-MM-DD)"
+        if changes["deadline"] < today:
+            return "Error: the new deadline is in the past"
+        if changes["deadline"] < vacancy.get("publish_date", ""):
+            return "Error: the advert closes before it opens"
+    error = _workplace_error(proposed)
+    if error:
+        return error
+    # For example, new pay on an advert that had no pay unit.
+    error = _detail_error(proposed)
+    if error:
+        return error
+    highlights = []
+    # 7.
+    if _changes_field(vacancy, changes, ["pay_min", "pay_max", "pay_unit"]):
+        highlights.append("Pay has changed")
+    # 8.
+    if application_count > 0 and _changes_field(vacancy, changes,
+                                                ["deadline"]):
+        highlights.append("Deadline has changed: applicants will be told")
+    backup = dict(vacancy)
+    vacancy.update(changes)
+    # Keep the earlier highlights too, so applicants can still see them.
+    earlier = []
+    for old in backup.get("highlights", []):
+        if old not in highlights:
+            earlier.append(old)
+    vacancy["highlights"] = highlights + earlier
+    vacancy["revision"] = vacancy["revision"] + 1
+    # 9.
+    if not save_record("vacancies", vacancy):
+        _restore(vacancy, backup)
+        return "Error: the changes could not be saved"
+    return ("Vacancy updated. Changes to highlight: "
+            + str(len(highlights)))
 
 
 def change_vacancy_availability(vacancy: dict, recruiter: dict, action: str,
