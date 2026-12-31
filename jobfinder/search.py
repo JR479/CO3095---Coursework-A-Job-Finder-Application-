@@ -202,6 +202,33 @@ def _in_list(item, items):
     return False
 
 
+def _first_shared(items, allowed):
+    """Find the first item on both lists, or return ""."""
+    for item in items:
+        if _in_list(item, allowed):
+            return item
+    return ""
+
+
+def _first_not_in(items, allowed):
+    """Find the first item missing from the allowed list, or return ""."""
+    for item in items:
+        if not _in_list(item, allowed):
+            return item
+    return ""
+
+
+def available_weekdays(days):
+    """List each day once. Keep the order the user gave."""
+    weekdays = []
+    for day in days:
+        name = day.strip()
+        name = name[:1].upper() + name[1:].lower()
+        if name not in weekdays:
+            weekdays.append(name)
+    return weekdays
+
+
 def _contract_months(start, end):
     """Count complete months including the last day of a job or contract."""
     if end == "9999-12-31":
@@ -440,8 +467,63 @@ def assess_work_arrangement(vacancy: dict, availability: dict) -> str:
     """US14: As a job seeker, I want to compare a role's remote
     restrictions, offices and required on-site days with my
     availability so that I can judge whether it is practical.
+
+    The answer starts with "Practical", "Not practical" or "Unknown".
     """
-    raise NotImplementedError
+    arrangement = vacancy.get("arrangement", "")
+    # 1. Is the job remote, hybrid or on site?
+    if arrangement == "":
+        return "Unknown: the advert does not say where the work is done"
+    # 2. Hybrid jobs still involve going into the office.
+    if arrangement != "remote" and availability["remote_only"]:
+        return ("Not practical: this role has office days but you only "
+                "want remote work")
+    regions = vacancy.get("remote_regions", [])
+    # 3. Check the region only if the advert limits remote work.
+    if (arrangement != "on-site" and len(regions) > 0
+            and availability["region"] == ""):
+        return ("Unknown: remote work is limited to certain regions, "
+                "so add your region to check")
+    # 4. The employer may only accept people in certain regions.
+    if (arrangement != "on-site" and len(regions) > 0
+            and not _in_list(availability["region"], regions)):
+        return ("Not practical: remote work is only open to people in "
+                + ", ".join(regions))
+    sites = vacancy.get("sites", [])
+    # 5. We need an office location to check the journey.
+    if arrangement != "remote" and len(sites) == 0:
+        return "Unknown: the advert does not list an office"
+    note = ""
+    # 6. Try the main office first, then check the other sites.
+    if (arrangement != "remote"
+            and not _in_list(sites[0], availability["locations"])):
+        other_site = _first_shared(sites[1:], availability["locations"])
+        # 7. The applicant only needs to reach one of the offices.
+        if other_site == "":
+            return ("Not practical: none of the offices is somewhere "
+                    "you can travel to")
+        note = (" (at the " + other_site + " office, because "
+                + sites[0] + " is too far)")
+    required = vacancy.get("required_weekdays", [])
+    # If Monday and Tuesday are both compulsory, that means at least
+    # two days on site even if the advert says one.
+    needed = max(vacancy.get("onsite_days", 0),
+                 len(available_weekdays(required)))
+    # 8. Check the total before checking individual weekdays.
+    if needed > availability["onsite_days"]:
+        return ("Not practical: " + str(needed)
+                + " days a week on site are needed but you can do "
+                + str(availability["onsite_days"]))
+    clash = _first_not_in(required, availability["weekdays"])
+    # 9. Someone free for two days may still be busy on Monday.
+    if clash != "":
+        return ("Not practical: you must be on site on " + clash
+                + " but you are not free that day")
+    # "Tuesday" and "tuesday" still count as one day.
+    days = available_weekdays(availability["weekdays"])
+    if needed > len(days):
+        return "Not practical: you have not listed enough different weekdays"
+    return "Practical" + note
 
 
 def assess_contract_fit(vacancy: dict, availability: dict) -> str:

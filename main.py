@@ -502,6 +502,37 @@ def show_open_vacancies():
                   + "]")
 
 
+def show_vacancy():
+    """Print the full details of one vacancy."""
+    vacancy = choose_vacancy()
+    if not vacancy or not is_advertised(vacancy):
+        print(NO_VACANCY)
+        return
+    print("\n" + vacancy["title"] + " at " + vacancy["organisation"]
+          + " (" + vacancy["status"] + ")")
+    print(vacancy["description"])
+    print("Where: " + vacancy["arrangement"] + ", offices: "
+          + ", ".join(vacancy["sites"]) + ", days on site: "
+          + str(vacancy["onsite_days"]) + " "
+          + ", ".join(vacancy["required_weekdays"]))
+    print("Contract: " + vacancy["contract_type"] + ", start: "
+          + (vacancy["start_date"] or "not set") + ", end: "
+          + (vacancy["end_date"] or "none") + ", "
+          + str(vacancy["weekly_hours"]) + " hours a week")
+    print("Pay: " + pay_text(vacancy))
+    skills = []
+    for skill in vacancy["essential_skills"]:
+        skills.append(skill["name"] + " (level " + str(skill["level"]) + ")")
+    print_list("Essential skills", skills)
+    print_list("Essential qualifications",
+               vacancy["essential_qualifications"])
+    print("Experience needed: " + str(vacancy["min_experience_months"])
+          + " months")
+    print("Advertised: " + vacancy["publish_date"] + "   Closes: "
+          + (vacancy["deadline"] or "no closing date"))
+    print_list("Recent changes", vacancy.get("highlights", []))
+
+
 def keyword_search():
     """US11. Find open jobs that match the search words."""
     query = ask('Search, for example python "data analyst" -senior: ')
@@ -557,6 +588,100 @@ def filter_vacancies():
     remember_results(matches)
 
 
+def ask_contract_types(current):
+    """Use lower case to match the contract types in the adverts."""
+    wanted = []
+    for item in ask_list("Contract types you want", current):
+        wanted.append(item.lower())
+    return wanted
+
+
+def availability_error(preferences):
+    """Check the answers before saving any of them."""
+    for day in preferences["weekdays"]:
+        if day not in ["Monday", "Tuesday", "Wednesday", "Thursday",
+                       "Friday", "Saturday", "Sunday"]:
+            return "Unknown day: " + day + "."
+    for contract_type in preferences["contract_types"]:
+        if contract_type not in CONTRACT_TYPES:
+            return "Unknown contract type: " + contract_type + "."
+    until = preferences["available_until"]
+    if until != "" and until < preferences["available_from"]:
+        return "The end date is before the start."
+    if (preferences["onsite_days"] < 0
+            or preferences["min_contract_months"] < 0
+            or preferences["max_weekly_hours"] < 0
+            or preferences["target_salary"] < 0):
+        return "Days, months, hours and pay cannot be negative."
+    if preferences["onsite_days"] % 1 != 0:
+        return "Use a whole number of days."
+    if preferences["min_contract_months"] % 1 != 0:
+        return "Use a whole number of months."
+    return ""
+
+
+def set_preferences():
+    """Save the job seeker's availability and preferences."""
+    profile = my_profile()
+    old = profile["preferences"]
+    if not old:
+        old = DEFAULT_PREFERENCES
+    # Pressing Enter keeps the previous answer.
+    remote = "n"
+    if old["remote_only"]:
+        remote = "y"
+    preferences = {
+        "remote_only": ask_default("Do you only want remote work? y or n",
+                                   remote).lower() == "y",
+        "region": ask_default("Region you live in", old["region"]),
+        "locations": ask_list("Places you can travel to", old["locations"]),
+        "onsite_days": ask_number("Most days a week you can be on site",
+                                  old["onsite_days"]),
+        "weekdays": ask_list("Weekdays you can be on site",
+                             old["weekdays"]),
+        "contract_types": ask_contract_types(old["contract_types"]),
+        "available_from": ask_date("Available from (YYYY-MM-DD)",
+                                   old["available_from"]),
+        "available_until": ask_date("Available until (Enter to keep, "
+                                    "- for no end)", old["available_until"]),
+        "min_contract_months": ask_number("Shortest contract in months",
+                                          old["min_contract_months"]),
+        "max_weekly_hours": ask_number("Most hours a week",
+                                       old["max_weekly_hours"]),
+        "target_salary": ask_number("Lowest salary per year you want",
+                                    old["target_salary"])}
+    preferences["weekdays"] = search.available_weekdays(
+        preferences["weekdays"])
+    error = availability_error(preferences)
+    if error:
+        print(error + " Availability not saved.")
+        return
+    days = len(preferences["weekdays"])
+    if preferences["onsite_days"] > days:
+        preferences["onsite_days"] = days
+        print("Maximum days on site set to " + str(days)
+              + " to match the different days you listed.")
+    profile["preferences"] = preferences
+    print("Availability saved.")
+
+
+def compare_with_availability(story):
+    """Check the chosen vacancy against the saved preferences."""
+    preferences = my_profile()["preferences"]
+    if not preferences:
+        print("Record your availability first (option 10).")
+        return
+    error = availability_error(preferences)
+    if error:
+        print(error + " Check your availability in option 10.")
+        return
+    vacancy = choose_vacancy()
+    if not vacancy or not is_advertised(vacancy):
+        print(NO_VACANCY)
+    elif story == "US14":
+        print(search.assess_work_arrangement(vacancy, preferences))
+
+
 def search_menu():
     """Section 2: Job Search and Discovery (US10 to US18)"""
     if not signed_in_as("seeker"):
@@ -566,6 +691,9 @@ def search_menu():
     print("2. Search by keywords")
     print("3. Check a vacancy against my profile")
     print("4. Filter vacancies")
+    print("5. Check a vacancy's work arrangement")
+    print("10. Record my availability")
+    print("11. View a vacancy")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         show_open_vacancies()
@@ -575,6 +703,12 @@ def search_menu():
         profile_fit()
     elif choice == "4":
         filter_vacancies()
+    elif choice == "5":
+        compare_with_availability("US14")
+    elif choice == "10":
+        set_preferences()
+    elif choice == "11":
+        show_vacancy()
 
 
 # ---------------------------------------------------------------------
