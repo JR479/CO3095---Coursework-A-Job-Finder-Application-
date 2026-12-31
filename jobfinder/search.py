@@ -1,6 +1,7 @@
 """Section 2: Job Search and Discovery"""
-from jobfinder import (EXPIRING_TYPES, add_days, days_between,
-                       months_between, to_date)
+from jobfinder import (ARRANGEMENTS, CONTRACT_TYPES, EXPIRING_TYPES,
+                       add_days, days_between, months_between, to_date,
+                       yearly_pay_range)
 
 CLOSING_SOON_DAYS = 7
 NEW_LISTING_DAYS = 3
@@ -158,6 +159,47 @@ def _total_months(periods):
     for period in periods:
         total = total + _contract_months(period[0], period[1])
     return total
+
+
+def _passes(value, wanted):
+    """A blank filter lets any value through."""
+    if wanted == "":
+        return True
+    return value == wanted
+
+
+def _to_penny(amount):
+    """Round yearly pay to the nearest penny. Half a penny rounds up.
+
+    At £16.83 an hour for 37.5 hours a week and 49 paid weeks, the
+    total is £30,925.125. Python can get 30925.124999999996, just
+    below the half penny. Rounding the pence to six places first
+    gives £30,925.13 once we add 0.5 and take the whole pence.
+    """
+    pence = round(amount * 100, 6)
+    return int(pence + 0.5) / 100
+
+
+def _pays_at_least(vacancy, amount):
+    """Check if the highest pay on offer reaches the minimum.
+
+    A minimum of zero lets adverts through even if they leave pay blank.
+    """
+    if amount == 0:
+        return True
+    pay = yearly_pay_range(vacancy)
+    if pay is None:
+        return False
+    # £16.15 for 2,000 hours should pass a £32,300 minimum.
+    return _to_penny(pay[1]) >= amount
+
+
+def _in_list(item, items):
+    """Look for an exact match, ignoring case."""
+    for other in items:
+        if (other or "").lower() == item.lower():
+            return True
+    return False
 
 
 def _contract_months(start, end):
@@ -353,8 +395,45 @@ def apply_vacancy_filters(vacancies: list, known_locations: list,
     """US13: As a job seeker, I want to combine location, work
     arrangement, contract and salary filters so that I can narrow my
     search in one step.
+
+    A blank filter (or 0 for the salary) means "any". Returns
+    (message, list of matching vacancies).
     """
-    raise NotImplementedError
+    # 1. With no filters, keep the full list in its original order.
+    if location + arrangement + contract_type == "" and minimum_salary == 0:
+        return ("No filters chosen, so every vacancy is listed", vacancies)
+    # 2. "leicester" matches "Leicester" in the list of places.
+    if not _in_list(location, [""] + known_locations):
+        return ("Error: '" + location + "' is not a known location", [])
+    # 3. Leave the arrangement blank to include all three options.
+    if arrangement not in [""] + ARRANGEMENTS:
+        return ("Error: '" + arrangement
+                + "' is not a work arrangement", [])
+    # 4. Check the contract type even if there are no jobs to filter.
+    if contract_type not in [""] + CONTRACT_TYPES:
+        return ("Error: '" + contract_type
+                + "' is not a contract type", [])
+    # 5. Zero means any salary. Only negative amounts give an error.
+    if minimum_salary < 0:
+        return ("Error: the minimum salary cannot be negative", [])
+    matches = []
+    for vacancy in vacancies:
+        # 6. If you choose a place, jobs with no location drop out.
+        place = vacancy.get("location") or ""
+        if not _passes(place.lower(), location.lower()):
+            continue
+        # 7. A remote role can still have a location on the advert.
+        if not _passes(vacancy.get("arrangement", ""), arrangement):
+            continue
+        # 8. Skip other contract types if the user picked one.
+        if not _passes(vacancy.get("contract_type", ""), contract_type):
+            continue
+        # 9. A £25,000 to £30,000 range meets a £30,000 minimum.
+        if not _pays_at_least(vacancy, minimum_salary):
+            continue
+        matches.append(vacancy)
+    return (str(len(matches)) + " of " + str(len(vacancies))
+            + " vacancies match", matches)
 
 
 def assess_work_arrangement(vacancy: dict, availability: dict) -> str:
