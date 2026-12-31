@@ -1,0 +1,63 @@
+
+Test Case 1  		<single>
+   Arrangement :  not given
+
+
+Test Case 2  		<single>
+   Remote only :  yes
+
+
+Test Case 3  		<single>
+   Remote regions :  seeker's region is listed
+
+
+Test Case 4  		<single>
+   Remote regions :  seeker's region not given
+
+
+Test Case 5  		<single>
+   Remote regions :  seeker's region not listed
+
+
+Test Case 6  		<single>  (follows [if])
+   Offices :  none listed
+
+
+Test Case 7  		<single>  (follows [if])
+   Offices :  none can be reached
+
+
+Test Case 8  		<single>
+   Days on site :  more than the seeker can do
+
+
+Test Case 9  		<single>
+   Required weekdays :  seeker is not free on one
+
+
+Test Case 10 		(Key = 2.1.1.1.1.1.)
+   Arrangement       :  remote
+   Remote only       :  no
+   Remote regions    :  none listed
+   Offices           :  not needed
+   Days on site      :  no more than the seeker can do
+   Required weekdays :  seeker is free on all
+
+
+Test Case 11 		(Key = 3.1.1.2.1.1.)
+   Arrangement       :  on-site or hybrid
+   Remote only       :  no
+   Remote regions    :  none listed
+   Offices           :  first one can be reached
+   Days on site      :  no more than the seeker can do
+   Required weekdays :  seeker is free on all
+
+
+Test Case 12 		(Key = 3.1.1.3.1.1.)
+   Arrangement       :  on-site or hybrid
+   Remote only       :  no
+   Remote regions    :  none listed
+   Offices           :  only another can be reached
+   Days on site      :  no more than the seeker can do
+   Required weekdays :  seeker is free on all
+

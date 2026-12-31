@@ -1,0 +1,39 @@
+# US14 assess_work_arrangement(vacancy, availability)
+# [single] choices are tested once on their own, with every other
+# category set to its normal choice.
+
+# Where the advert says the work is done
+Arrangement:
+  not given.                    [single]
+  remote.                       [property Remote]
+  on-site or hybrid.            [property Office]
+
+# Whether the job seeker only wants remote work
+Remote only:
+  no.
+  yes.                          [single]
+
+# Regions that remote staff have to live in
+Remote regions:
+  none listed.
+  seeker's region is listed.    [single]
+  seeker's region not given.    [single]
+  seeker's region not listed.   [single]
+
+# Offices on the advert
+Offices:
+  not needed.                   [if Remote]
+  first one can be reached.     [if Office]
+  only another can be reached.  [if Office]
+  none listed.                  [if Office][single]
+  none can be reached.          [if Office][single]
+
+# Days a week on site
+Days on site:
+  no more than the seeker can do.
+  more than the seeker can do.  [single]
+
+# Weekdays that must be on site
+Required weekdays:
+  seeker is free on all.
+  seeker is not free on one.    [single]
