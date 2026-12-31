@@ -852,6 +852,22 @@ def invite_colleague():
     print("Invitation code " + invitation["code"] + " can be used by "
           + invitation["email"] + " until " + invitation["expires"])
 
+def publish():
+    #US31
+    vacancy = choose_vacancy()
+    if not vacancy:
+        print(NO_VACANCY)
+        return
+    print(vacancies.publish_vacancy(vacancy, my_account(),
+                                    my_organisation(), today()))
+
+
+def manage_vacancies(choice):
+    #Options 6 to 11 in the employers menu
+    if not signed_in_as("recruiter"):
+        return
+    if choice == "6":
+        publish()
 
 def vacancies_menu():
     """Section 4: Employers and Vacancy Management (US28 to US36)"""
@@ -861,9 +877,12 @@ def vacancies_menu():
     print("3. Invite a colleague")
     print("4. View my organisation's vacancies")
     print("5. Save a vacancy draft")
+    print("6. Publish a draft")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_recruiter()
+    elif choice in ["6"]:
+        manage_vacancies(choice)
     elif choice not in ["2", "3", "4", "5"]:
         return
     elif not signed_in_as("recruiter"):
