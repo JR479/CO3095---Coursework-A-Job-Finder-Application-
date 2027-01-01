@@ -1,7 +1,6 @@
 """Section 3: Shortlisting and Applying"""
 
-
-
+from jobfinder import FINISHED_STATUSES, to_date
 
 
 def _details(entry, vacancies):
@@ -493,12 +492,58 @@ def submit_application(draft: dict, email: str, request: dict,
     return "Application submitted. Your receipt is " + updated["receipt"]
 
 
+def _history_text(application):
+    """Return the application's status history, one step per line."""
+    lines = []
+    for step in application["history"]:
+        lines.append(step["date"] + "  " + step["status"] + "  "
+                     + step.get("note", ""))
+    return "\n".join(lines)
+
+
 def manage_application_follow_up(application: dict, follow_up_date: str,
                                  confirm_replace: bool, today: str) -> str:
     """US26: As a job seeker, I want to track application history and
     manage a follow-up date so that I know when to contact an employer.
+
+    Leave follow_up_date blank to see the history and the reminder.
     """
-    raise NotImplementedError
+    # 1.
+    if not application:
+        return "Error: that application does not exist"
+    # 2.
+    if application["status"] == "draft":
+        return "Error: this application has not been submitted yet"
+    finished = application["status"] in FINISHED_STATUSES
+    if finished:
+        application["follow_up"] = ""
+    # 3.
+    if not application.get("history"):
+        return "Error: this application has no status history"
+    reminder = application.get("follow_up", "")
+    # 4. Finished applications still have a readable history.
+    if finished and follow_up_date:
+        return ("This application is " + application["status"]
+                + ", so it cannot have a follow-up reminder")
+    note = ""
+    # 9.
+    if reminder != "" and reminder < today:
+        note = " (overdue)"
+    # 5.
+    if follow_up_date == "":
+        return (_history_text(application) + "\nFollow-up reminder: "
+                + (reminder or "none") + note)
+    # 6.
+    if to_date(follow_up_date) is None:
+        return "Error: the follow-up date must be a real date (YYYY-MM-DD)"
+    # 7.
+    if follow_up_date < application["submitted"]:
+        return "Error: the follow-up date is before you applied"
+    # 8.
+    if reminder != "" and not confirm_replace:
+        return ("The reminder for " + reminder + note + " was kept")
+    application["follow_up"] = follow_up_date
+    return "Follow-up reminder set for " + follow_up_date
 
 
 def withdraw_application(application: dict, email: str, reason: str,
