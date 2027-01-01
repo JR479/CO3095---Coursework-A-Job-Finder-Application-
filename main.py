@@ -801,6 +801,26 @@ def submit_application():
             entry["applied"] = True
 
 
+def follow_up():
+    """US26: Show history or change a reminder for one of my applications."""
+    application = choose_application(my_applications())
+    if not application:
+        print(NO_APPLICATION)
+        return
+
+    follow_up_date = ""
+    confirm = False
+    if application["status"] != "draft" and application.get("history"):
+        follow_up_date = ask("Follow-up date as YYYY-MM-DD (Enter to see the "
+                             "history): ")
+        reminder = application.get("follow_up", "")
+        if (reminder and application["status"] not in applications.FINISHED_STATUSES
+                and to_date(follow_up_date) and follow_up_date >= application["submitted"]):
+            confirm = ask_yes("Replace the reminder for " + reminder + "?")
+    print(applications.manage_application_follow_up(
+        application, follow_up_date, confirm, today()))
+
+
 def applications_menu():
     """Section 3: Shortlisting and Applying (US19 to US27)"""
     if not signed_in_as("seeker"):
@@ -816,6 +836,7 @@ def applications_menu():
     print("7. Refresh a draft with newer details")
     print("8. Preview an application")
     print("9. Submit an application")
+    print("10. Application history and follow-up reminder")
 
     choice = ask("Choose an option (Enter to go back): ")
 
@@ -837,6 +858,8 @@ def applications_menu():
         preview_application(choose_application(my_applications()))
     elif choice == "9":
         submit_application()
+    elif choice == "10":
+        follow_up()
 
 # ---------------------------------------------------------------------
 # Section 4: employers and vacancy management (US28 to US36)
