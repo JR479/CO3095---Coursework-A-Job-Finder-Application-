@@ -868,6 +868,8 @@ def manage_vacancies(choice):
         return
     if choice == "6":
         publish()
+    elif choice == "7":
+        edit_published()
 
 def vacancies_menu():
     """Section 4: Employers and Vacancy Management (US28 to US36)"""
@@ -878,10 +880,11 @@ def vacancies_menu():
     print("4. View my organisation's vacancies")
     print("5. Save a vacancy draft")
     print("6. Publish a draft")
+    print("7. Edit a published vacancy")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_recruiter()
-    elif choice in ["6"]:
+    elif choice in ["6","7"]:
         manage_vacancies(choice)
     elif choice not in ["2", "3", "4", "5"]:
         return
@@ -1072,6 +1075,91 @@ def main():
         else:
             print("Invalid option, please try again.")
         save()
+
+def note_new_deadline(vacancy, old_deadline):
+    #Notifies applicants about new deadlines in their history
+    note = ("Deadline changed from " + (old_deadline or "none") + " to "
+            + vacancy["deadline"])
+    for application in records("applications"):
+        if (application["vacancy_id"] == vacancy["id"]
+                and application["status"] in ["submitted", "under review",
+                                              "shortlisted", "interview"]):
+            application["history"] = application["history"] + [
+                {"date": today(), "status": application["status"],
+                 "note": note}]
+            application["revision"] = application["revision"] + 1
+    save()
+
+def edit_published():
+    #US32
+    vacancy = choose_vacancy()
+    # Check before asking for new pay, as the prompt shows the old pay.
+    if vacancy not in my_vacancies() or vacancy["status"] != "published":
+        print("Choose a published vacancy from your own organisation.")
+        return
+    started = vacancy.get("revision", 0)
+    changes = {}
+    question = ("Field to change (" + ", ".join(EDITABLE_FIELDS)
+                + ") or Enter to finish: ")
+    field = ask(question)
+    while field != "":
+        if field not in EDITABLE_FIELDS:
+            print("That field cannot be changed here.")
+        elif field in ["pay_min", "pay_max"]:
+            changes[field] = ask_pay("New " + field,
+                                     vacancy.get(field, 0))
+        elif field == "deadline":
+            answer = ask("New deadline (YYYY-MM-DD): ")
+            if to_date(answer) is None:
+                print("That is not a date like 2027-01-31, so the "
+                      "deadline was not changed.")
+            else:
+                changes[field] = answer
+        elif field == "arrangement":
+            # the same choices as when the draft was saved (US30)
+            changes[field] = ask_choice("New arrangement", ARRANGEMENTS)
+        elif field == "contract_type":
+            changes[field] = ask_choice("New contract type", CONTRACT_TYPES)
+        elif field == "pay_unit":
+            changes[field] = ask_choice("Pay is per",
+                                        ["hour", "month", "year"])
+        elif field == "location":
+            # The location is the main office, as when the draft was
+            # saved (US30), so ask for the offices again.
+            sites = ask_list("Offices, main one first", vacancy["sites"])
+            changes["sites"] = sites
+            changes["location"] = "Remote"
+            if len(sites) > 0:
+                changes["location"] = sites[0]
+        else:
+            answer = ask("New " + field + ": ")
+            if answer.strip() == "":
+                print("The " + field + " cannot be blank, so it was not "
+                      "changed.")
+            else:
+                changes[field] = answer
+        field = ask(question)
+    if len(changes) == 0:
+        print("Nothing was changed.")
+        return
+    lowest = changes.get("pay_min", vacancy.get("pay_min", 0))
+    highest = changes.get("pay_max", vacancy.get("pay_max", 0))
+    if highest != 0 and highest < lowest:
+        print("The highest pay is less than the lowest pay, so nothing "
+              "was changed.")
+        return
+    # Once someone has applied, the title, contract and arrangement
+    # stay fixed even after a decision or a withdrawal.
+    count = applications_for(vacancy, ["submitted", "under review",
+                                       "shortlisted", "interview", "offered",
+                                       "unsuccessful", "withdrawn"])
+    old_deadline = vacancy["deadline"]
+    print(vacancies.edit_published_vacancy(vacancy, my_account(), changes,
+                                           started, count, today()))
+    # The deadline only changes if the edit was saved.
+    if vacancy["deadline"] != old_deadline:
+        note_new_deadline(vacancy, old_deadline)
+
 
 
 if __name__ == "__main__":
