@@ -728,6 +728,8 @@ def compare_with_availability(story):
         print(NO_VACANCY)
     elif story == "US14":
         print(search.assess_work_arrangement(vacancy, preferences))
+    elif story == "US15":
+        print(search.assess_contract_fit(vacancy, preferences))
 
 
 def search_menu():
@@ -740,6 +742,7 @@ def search_menu():
     print("3. Check a vacancy against my profile")
     print("4. Filter vacancies")
     print("5. Check a vacancy's work arrangement")
+    print("6. Check a vacancy's contract")
     print("10. Record my availability")
     print("11. View a vacancy")
     choice = ask("Choose an option (Enter to go back): ")
@@ -753,6 +756,8 @@ def search_menu():
         filter_vacancies()
     elif choice == "5":
         compare_with_availability("US14")
+    elif choice == "6":
+        compare_with_availability("US15")
     elif choice == "10":
         set_preferences()
     elif choice == "11":

@@ -530,8 +530,54 @@ def assess_contract_fit(vacancy: dict, availability: dict) -> str:
     """US15: As a job seeker, I want to compare contract dates,
     duration and hours with my availability so that I can identify
     roles I can commit to.
+
+    The answer starts with "Suitable", "Not suitable", "Unknown" or
+    "Error".
     """
-    raise NotImplementedError
+    contract = vacancy.get("contract_type", "")
+    start = vacancy.get("start_date", "")
+    end = vacancy.get("end_date", "")
+    until = availability.get("available_until", "")
+    # 1. Check the type of contract before the dates.
+    if contract not in availability["contract_types"]:
+        return ("Not suitable: you are not looking for '" + contract
+                + "' work")
+    # 2. A fixed-term contract needs two valid dates.
+    if contract == "fixed-term" and (to_date(start) is None
+                                     or to_date(end) is None):
+        return "Unknown: the advert does not give both contract dates"
+    # 3. A one-day contract has the same start and end date.
+    if end != "" and end < start:
+        return "Error: the contract ends before it starts"
+    # 4. The job can start on the first day the applicant is free.
+    if start != "" and start < availability["available_from"]:
+        return ("Not suitable: the job starts on " + start
+                + ", before you are available")
+    # 5. A fixed term can finish on the last available day.
+    if contract == "fixed-term" and until != "" and end > until:
+        return ("Not suitable: the contract runs until " + end
+                + ", after your availability ends")
+    # 6. A set leaving date rules out a permanent job.
+    if contract == "permanent" and until != "":
+        return ("Not suitable: a permanent job does not fit an "
+                "availability that ends on " + until)
+    # 7. A contract from 1 to 31 March counts as a whole month.
+    if (contract == "fixed-term"
+            and _contract_months(start, end)
+            < availability["min_contract_months"]):
+        return ("Not suitable: the contract is shorter than your minimum "
+                "of " + str(availability["min_contract_months"])
+                + " months")
+    hours = vacancy.get("weekly_hours", 0)
+    # 8. Zero means the advert left the hours blank.
+    if hours == 0:
+        return "Unknown: the advert does not give the weekly hours"
+    # 9. A 40-hour job fits a 40-hour limit.
+    if hours > availability["max_weekly_hours"]:
+        return ("Not suitable: " + str(hours) + " hours a week is more "
+                "than your limit of "
+                + str(availability["max_weekly_hours"]))
+    return "Suitable"
 
 
 def assess_pay_fit(pay_minimum: float, pay_maximum: float, pay_unit: str,
