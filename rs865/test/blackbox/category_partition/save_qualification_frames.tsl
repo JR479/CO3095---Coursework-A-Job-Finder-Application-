@@ -1,0 +1,191 @@
+
+Test Case 1  		<error>
+   Qualification :  Id not on the profile
+
+
+Test Case 2  		<error>
+   Title :  Blank
+
+
+Test Case 3  		<error>
+   Start date :  Not a real date
+
+
+Test Case 4  		<single>  (follows [if])
+   Award date :  Same day as the start
+
+
+Test Case 5  		<single>  (follows [if])
+   Award date :  Today
+
+
+Test Case 6  		<error>
+   Award date :  Blank for a completed one
+
+
+Test Case 7  		<error>
+   Award date :  Before the start
+
+
+Test Case 8  		<error>
+   Award date :  After today
+
+
+Test Case 9  		<error>
+   Award date :  Given for an ongoing one
+
+
+Test Case 10 		<single>  (follows [if])
+   Result :  Blank for a completed one
+
+
+Test Case 11 		<error>
+   Result :  Given for an ongoing one
+
+
+Test Case 12 		<single>  (follows [if])
+   Expiry date :  Same day as the award
+
+
+Test Case 13 		<error>
+   Expiry date :  Given but it cannot expire
+
+
+Test Case 14 		<error>
+   Expiry date :  Not a real date
+
+
+Test Case 15 		<error>
+   Expiry date :  Before the award
+
+
+Test Case 16 		<error>
+   Expiry date :  Given for an ongoing one
+
+
+Test Case 17 		<error>
+   Duplicate :  Same title and award date
+
+
+Test Case 18 		<error>
+   Duplicate :  Same title, both ongoing
+
+
+Test Case 19 		(Key = 1.1.1.1.1.1.1.1.1.)
+   Qualification :  New
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Completed
+   Award date    :  Between the start and today
+   Result        :  Given
+   Type          :  Can expire
+   Expiry date   :  None
+   Duplicate     :  None like it
+
+
+Test Case 20 		(Key = 1.1.1.1.1.1.1.2.1.)
+   Qualification :  New
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Completed
+   Award date    :  Between the start and today
+   Result        :  Given
+   Type          :  Can expire
+   Expiry date   :  After the award
+   Duplicate     :  None like it
+
+
+Test Case 21 		(Key = 1.1.1.1.1.1.2.1.1.)
+   Qualification :  New
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Completed
+   Award date    :  Between the start and today
+   Result        :  Given
+   Type          :  Cannot expire
+   Expiry date   :  None
+   Duplicate     :  None like it
+
+
+Test Case 22 		(Key = 1.1.1.2.4.3.1.1.1.)
+   Qualification :  New
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Ongoing
+   Award date    :  Blank
+   Result        :  Blank
+   Type          :  Can expire
+   Expiry date   :  None
+   Duplicate     :  None like it
+
+
+Test Case 23 		(Key = 1.1.1.2.4.3.2.1.1.)
+   Qualification :  New
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Ongoing
+   Award date    :  Blank
+   Result        :  Blank
+   Type          :  Cannot expire
+   Expiry date   :  None
+   Duplicate     :  None like it
+
+
+Test Case 24 		(Key = 2.1.1.1.1.1.1.1.1.)
+   Qualification :  Already on the profile
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Completed
+   Award date    :  Between the start and today
+   Result        :  Given
+   Type          :  Can expire
+   Expiry date   :  None
+   Duplicate     :  None like it
+
+
+Test Case 25 		(Key = 2.1.1.1.1.1.1.2.1.)
+   Qualification :  Already on the profile
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Completed
+   Award date    :  Between the start and today
+   Result        :  Given
+   Type          :  Can expire
+   Expiry date   :  After the award
+   Duplicate     :  None like it
+
+
+Test Case 26 		(Key = 2.1.1.1.1.1.2.1.1.)
+   Qualification :  Already on the profile
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Completed
+   Award date    :  Between the start and today
+   Result        :  Given
+   Type          :  Cannot expire
+   Expiry date   :  None
+   Duplicate     :  None like it
+
+
+Test Case 27 		(Key = 2.1.1.2.4.3.1.1.1.)
+   Qualification :  Already on the profile
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Ongoing
+   Award date    :  Blank
+   Result        :  Blank
+   Type          :  Can expire
+   Expiry date   :  None
+   Duplicate     :  None like it
+
+
+Test Case 28 		(Key = 2.1.1.2.4.3.2.1.1.)
+   Qualification :  Already on the profile
+   Title         :  Given
+   Start date    :  A real date
+   Status        :  Ongoing
+   Award date    :  Blank
+   Result        :  Blank
+   Type          :  Cannot expire
+   Expiry date   :  None
+   Duplicate     :  None like it

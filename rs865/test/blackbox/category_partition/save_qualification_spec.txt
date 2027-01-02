@@ -1,0 +1,55 @@
+# US07 save_qualification - category partition specification
+
+# Which qualification
+Qualification:
+  New.
+  Already on the profile.
+  Id not on the profile.          [error]
+
+Title:
+  Given.
+  Blank.                          [error]
+
+Start date:
+  A real date.
+  Not a real date.                [error]
+
+Status:
+  Completed.                      [property Completed]
+  Ongoing.                        [property Ongoing]
+
+Award date:
+  Between the start and today.    [if Completed]
+  Same day as the start.          [if Completed] [single]
+  Today.                          [if Completed] [single]
+  Blank.                          [if Ongoing]
+  Blank for a completed one.      [error]
+  Before the start.               [error]
+  After today.                    [error]
+  Given for an ongoing one.       [error]
+
+Result:
+  Given.                          [if Completed]
+  Blank for a completed one.      [if Completed] [single]
+  Blank.                          [if Ongoing]
+  Given for an ongoing one.       [error]
+
+# Expiry
+Type:
+  Can expire.                     [property CanExpire]
+  Cannot expire.
+
+Expiry date:
+  None.
+  After the award.                [if Completed && CanExpire]
+  Same day as the award.          [if Completed && CanExpire] [single]
+  Given but it cannot expire.     [error]
+  Not a real date.                [error]
+  Before the award.               [error]
+  Given for an ongoing one.       [error]
+
+# Other qualifications on the profile
+Duplicate:
+  None like it.
+  Same title and award date.      [error]
+  Same title, both ongoing.       [error]
