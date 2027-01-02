@@ -472,6 +472,29 @@ def save_job():
     print(accounts.save_employment_record(profile, job, today()))
 
 
+def save_qualification():
+    """US07"""
+    profile = my_profile()
+    item_id = ask("Qualification id to change (Enter for a new one): ")
+    old = find_by_id(profile["qualifications"], item_id.upper())
+    if old is None:
+        old = {"title": "", "start_date": "", "award_date": "",
+               "result": "", "expiry_date": ""}
+    qualification = {
+        "id": item_id.upper(),
+        "title": ask_default("Title", old["title"]),
+        "type": ask_choice("Type", QUALIFICATION_TYPES),
+        "start_date": ask_default("Start date (YYYY-MM-DD)",
+                                  old["start_date"]),
+        "status": ask_choice("Status", ["completed", "ongoing"]),
+        "award_date": ask_default("Award date (blank if ongoing)",
+                                  old["award_date"]),
+        "result": ask_default("Result (blank if ongoing)", old["result"]),
+        "expiry_date": ask_date("Expiry date (blank if it does not "
+                                "expire)", old["expiry_date"])}
+    print(accounts.save_qualification(profile, qualification, today()))
+
+
 def accounts_menu():
     """Section 1: Job Seeker Accounts and Profiles (US01 to US09)"""
     print("\n--- Accounts and profiles ---")
@@ -483,6 +506,7 @@ def accounts_menu():
     print("6. Change my headline")
     print("7. Update my contact details")
     print("8. Add or change a job")
+    print("9. Add or change a qualification")
     choice = ask("Choose an option (Enter to go back): ")
     if choice == "1":
         register_seeker()
@@ -492,7 +516,7 @@ def accounts_menu():
         reset_password()
     elif choice == "4":
         sign_out()
-    elif choice not in ["5", "6", "7", "8"]:
+    elif choice not in ["5", "6", "7", "8", "9"]:
         return
     elif not signed_in_as("seeker"):
         return
@@ -504,6 +528,8 @@ def accounts_menu():
         update_contact()
     elif choice == "8":
         save_job()
+    elif choice == "9":
+        save_qualification()
 
 
 # ---------------------------------------------------------------------

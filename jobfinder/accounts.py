@@ -4,7 +4,7 @@ import random
 from jobfinder import (MIN_PASSWORD_LENGTH, add_minutes, find_account,
                        has_required_characters, is_strong_password,
                        is_valid_email, next_id, save_record)
-from jobfinder import find_by_id, to_date
+from jobfinder import EXPIRING_TYPES, find_by_id, to_date
 
 MAX_FAILED_ATTEMPTS = 3      # wrong passwords allowed before a lockout
 LOCKOUT_MINUTES = 15
@@ -103,6 +103,16 @@ def _is_duplicate_job(jobs, job):
                 and other["employer"].lower() == job["employer"].lower()
                 and other["title"].lower() == job["title"].lower()
                 and other["start_date"] == job["start_date"]):
+            return True
+    return False
+
+
+def _is_duplicate_award(qualifications, qualification):
+    """True if another qualification has the same title and award date."""
+    for other in qualifications:
+        if (other["id"] != qualification.get("id", "")
+                and other["title"].lower() == qualification["title"].lower()
+                and other["award_date"] == qualification["award_date"]):
             return True
     return False
 
@@ -403,8 +413,54 @@ def save_qualification(profile: dict, qualification: dict,
     """US07: As a job seeker, I want to record completed and ongoing
     qualifications, including results and expiry dates, so that
     employers can judge my eligibility.
+
+    qualification["status"] is "completed" or "ongoing". The dates and
+    the result are blank when they do not apply.
     """
-    raise NotImplementedError
+    item_id = qualification.get("id", "")
+    if (item_id != ""
+            and find_by_id(profile["qualifications"], item_id) is None):
+        return "Error: there is no qualification with that id on your profile"
+    completed = qualification["status"] == "completed"
+    award = qualification["award_date"]
+    expiry = qualification["expiry_date"]
+    # 1.
+    if qualification["title"].strip() == "":
+        return "Error: the qualification needs a title"
+    # 2.
+    if to_date(qualification["start_date"]) is None:
+        return "Error: the start date must be a real date (YYYY-MM-DD)"
+    # 3.
+    if completed and to_date(award) is None:
+        return "Error: a completed qualification needs an award date"
+    # 4.
+    if completed and award < qualification["start_date"]:
+        return "Error: the award date is before the start date"
+    # 5.
+    if completed and award > today:
+        return "Error: the award date is in the future"
+    # 6. an ongoing course has not been awarded, so it has no result,
+    # award date or expiry date yet
+    if not completed and (qualification["result"].strip() != ""
+                          or award != "" or expiry != ""):
+        return ("Error: a course that is still ongoing cannot have a "
+                "result, an award date or an expiry date yet")
+    # 7.
+    if expiry != "" and qualification["type"] not in EXPIRING_TYPES:
+        return ("Error: a " + qualification["type"]
+                + " does not expire, so leave the expiry date blank")
+    # 8.
+    if expiry != "" and to_date(expiry) is None:
+        return "Error: the expiry date must be a real date (YYYY-MM-DD)"
+    if expiry != "" and expiry < award:
+        return "Error: the expiry date is before the award date"
+    # 9.
+    if _is_duplicate_award(profile["qualifications"], qualification):
+        return "Error: this qualification is already on your profile"
+    _store_item(profile["qualifications"], qualification,
+                profile["id"] + "-Q")
+    profile["revision"] = profile["revision"] + 1
+    return "Qualification saved: " + qualification["title"]
 
 
 def save_skill_with_evidence(profile: dict, skill: dict, profiles: list,
